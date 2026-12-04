@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -355,19 +355,19 @@ main > * { flex-shrink: 0; }
   var SEED = [
     // 심부름 (조원 3명 각 1건 — 수락 시 실시간 1:1 채팅 · 완료 정산 시연 가능)
     { id: 1, kind: 'errand', title: '학생회관 편의점에서 컵라면이랑 삼각김밥 사다 주세요', category: 'delivery',
-      place: '세종대 대양AI센터 3층 라운지 앞', lat: 37.55112, lng: 127.07578, reward: 2000, date: '2026-12-08', deadline: '18:30',
+      place: '세종대 대양AI센터 3층 라운지 앞', lat: 37.55112, lng: 127.07578, reward: 2000, date: '2026-12-22', deadline: '18:30',
       detail: '신라면 작은 컵 1개, 참치마요 1개 부탁드려요. 수락하시면 1:1 채팅으로 위치 말씀드릴게요.',
       immediate: true,
       requester: 'sejong_25010793', requesterInfo: iM1, status: 'open', runner: null, runnerInfo: null, ratings: {},
       escrow: { status: 'held', amount: 2000, heldAt: 1764800000000 } },
     { id: 2, kind: 'errand', title: '전공 발표자료 20쪽 흑백 양면 출력 부탁드려요', category: 'print',
-      place: '세종대 학생회관 복사실 → 광개토관 405호', lat: 37.55024, lng: 127.07323, reward: 1500, date: '2026-12-08', deadline: '13:50',
+      place: '세종대 학생회관 복사실 → 광개토관 405호', lat: 37.55024, lng: 127.07323, reward: 1500, date: '2026-12-22', deadline: '13:50',
       detail: '파일은 수락 후 채팅으로 바로 보내드릴게요. 2시 수업 전에 받아야 해요.',
       immediate: true,
       requester: 'sejong_26010393', requesterInfo: iM2, status: 'open', runner: null, runnerInfo: null, ratings: {},
       escrow: { status: 'held', amount: 1500, heldAt: 1764800000000 } },
     { id: 3, kind: 'errand', title: '기숙사 무인택배함에서 상자 하나만 가져다 주세요', category: 'parcel',
-      place: '세종대 행복기숙사 1층 → 학술정보원 로비', lat: 37.55188, lng: 127.07384, reward: 2500, date: '2026-12-09', deadline: '20:30',
+      place: '세종대 행복기숙사 1층 → 학술정보원 로비', lat: 37.55188, lng: 127.07384, reward: 2500, date: '2026-12-22', deadline: '20:30',
       detail: '신발 상자 크기예요. 보관함 번호와 비밀번호는 수락 후 1:1 채팅으로 알려드릴게요.',
       immediate: false,
       requester: 'sejong_26010921', requesterInfo: iM3, status: 'open', runner: null, runnerInfo: null, ratings: {},
@@ -375,34 +375,34 @@ main > * { flex-shrink: 0; }
 
     // 식사동행 (조원 3명 각 1건)
     { id: 4, kind: 'meal', title: '학생회관 지하 학식 같이 드실 분 구해요', category: 'cafeteria',
-      place: '세종대 학생회관 지하 1층 식당 앞', lat: 37.54942, lng: 127.07512, reward: 0, date: '2026-12-08', deadline: '12:10',
+      place: '세종대 학생회관 지하 1층 식당 앞', lat: 37.54942, lng: 127.07512, reward: 0, date: '2026-12-22', deadline: '12:10',
       detail: '혼밥이 지겨워서 올려요. 각자 계산하고 편하게 30분 정도 같이 먹어요.',
       immediate: false,
       requester: 'sejong_25010793', requesterInfo: iM1, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
     { id: 5, kind: 'meal', title: '건대입구 마라탕 2인 세트 같이 나눠 먹어요', category: 'restaurant',
-      place: '건대입구역 2번 출구 앞', lat: 37.54039, lng: 127.06923, reward: 0, date: '2026-12-09', deadline: '18:00',
+      place: '건대입구역 2번 출구 앞', lat: 37.54039, lng: 127.06923, reward: 0, date: '2026-12-22', deadline: '18:00',
       detail: '2인 세트가 훨씬 가성비 좋아서요. 맵기는 2단계로 생각 중이에요.',
       immediate: false,
       requester: 'sejong_26010393', requesterInfo: iM2, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
     { id: 6, kind: 'meal', title: '어린이대공원역 근처 카페에서 카공·음료 같이 해요', category: 'cafe',
-      place: '어린이대공원역 6번 출구 앞', lat: 37.54842, lng: 127.07462, reward: 0, date: '2026-12-09', deadline: '15:30',
+      place: '어린이대공원역 6번 출구 앞', lat: 37.54842, lng: 127.07462, reward: 0, date: '2026-12-22', deadline: '15:30',
       detail: '시험기간 혼자 공부하기 심심해서 올려요. 2시간 정도 각자 할 일 해요.',
       immediate: false,
       requester: 'sejong_26010921', requesterInfo: iM3, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
 
     // 물건 나눔 (조원 3명 각 1건)
     { id: 7, kind: 'share', title: '한 학기 쓴 교양·전공 서적 3권 무료 나눔해요', category: 'book',
-      place: '세종대 학술정보원 1층 로비', lat: 37.55158, lng: 127.07442, reward: 0, date: '2026-12-10', deadline: '19:00',
+      place: '세종대 학술정보원 1층 로비', lat: 37.55158, lng: 127.07442, reward: 0, date: '2026-12-22', deadline: '19:00',
       detail: '필기가 거의 없는 깨끗한 상태예요. 한 번에 가져가실 분 우선으로 드릴게요.',
       immediate: false,
       requester: 'sejong_25010793', requesterInfo: iM1, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
     { id: 8, kind: 'share', title: '자취방 정리하면서 남은 새 수건 4장, 미니 선풍기 나눔', category: 'household',
-      place: '어린이대공원역 4번 출구 앞', lat: 37.54755, lng: 127.07432, reward: 0, date: '2026-12-10', deadline: '20:00',
+      place: '어린이대공원역 4번 출구 앞', lat: 37.54755, lng: 127.07432, reward: 0, date: '2026-12-22', deadline: '20:00',
       detail: '수건은 미사용 새 제품이고 선풍기도 정상 작동해요. 방 빼기 전에 정리합니다.',
       immediate: false,
       requester: 'sejong_26010393', requesterInfo: iM2, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
     { id: 9, kind: 'share', title: '안 쓰는 4구 멀티탭·독서대 필요하신 분 가져가세요', category: 'household',
-      place: '건국대 후문 앞', lat: 37.54476, lng: 127.07615, reward: 0, date: '2026-12-10', deadline: '19:30',
+      place: '건국대 후문 앞', lat: 37.54476, lng: 127.07615, reward: 0, date: '2026-12-22', deadline: '19:30',
       detail: '자취방에 여분이 남아서 나눔해요. 상태 깨끗합니다.',
       immediate: false,
       requester: 'sejong_26010921', requesterInfo: iM3, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
@@ -811,6 +811,22 @@ main > * { flex-shrink: 0; }
 
   var L = root.Logic;
   var USER_KEY = 'gwangjin-ieum-user-v1';
+  var THEME_KEY = 'gwangjin-moa-theme-v1';
+
+  function loadTheme() {
+    try {
+      var t = localStorage.getItem(THEME_KEY);
+      if (t === 'dark' || t === 'light') return t;
+    } catch (e) { /* 무시 */ }
+    return 'light';
+  }
+  function applyTheme(t) {
+    var mode = t === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', mode);
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* 무시 */ }
+    return mode;
+  }
+  var currentTheme = applyTheme(loadTheme());
 
   var T = {
     errand: {
@@ -1629,7 +1645,9 @@ main > * { flex-shrink: 0; }
       seg('mine', [['posted', '내가 올린 것 ' + m.posted.length], ['accepted', '내가 참여한 것 ' + m.accepted.length]], view.mineTab, '내 활동 구분') +
       (list.length ? '<ul class="cards">' + list.map(function (e) { return card(e, true); }).join('') + '</ul>'
         : empty(view.mineTab === 'posted' ? '아직 올린 글이 없어요.' : '아직 참여한 글이 없어요.')) +
-      '<div class="foot">' + resetBtn +
+      '<div class="foot">' +
+      '<button class="reset" type="button" data-toggletheme>' + (currentTheme === 'dark' ? '☀️ 라이트 모드로 전환' : '🌙 다크 모드로 전환') + '</button>' +
+      resetBtn +
       '<button class="reset" type="button" data-logout>로그아웃</button>' +
       '<button class="reset danger" type="button" data-withdraw>회원 탈퇴</button></div>';
   }
@@ -1792,6 +1810,12 @@ main > * { flex-shrink: 0; }
       return;
     }
     if ('refreshloc' in d) { requestMyLocation(true); return; }
+    if ('toggletheme' in d) {
+      currentTheme = applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+      render();
+      toast(currentTheme === 'dark' ? '다크 모드로 바꿨어요.' : '라이트 모드로 바꿨어요.');
+      return;
+    }
 
     readDraft();
     if (d.charge) {

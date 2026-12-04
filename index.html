@@ -6,6 +6,7 @@
 <title>광진모아 프로토타입</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=e7bfdc49c318085593246399e6d01951&libraries=services&autoload=false"></script>
 <style>
 /* 레이아웃: 폰 폭의 한 칸짜리 앱. 위 머리띠, 가운데 스크롤 영역, 아래 탭. 심부름은 게시판에 붙은 쪽지처럼. */
 :root {
@@ -72,6 +73,7 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-h
 .card:hover { border-color: var(--accent); }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .card-title { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.card-place-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card-place { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
 .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; border: 1.5px solid var(--ink); }
@@ -217,6 +219,27 @@ main > * { flex-shrink: 0; }
 .modal .reason { text-align: left; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 600; }
 .modal .reason:hover { border-color: var(--accent); color: var(--accent); }
 .modal .cancel { margin-top: 4px; padding: 12px; border: 0; background: none; color: var(--muted); font-weight: 600; }
+
+/* 카카오맵 위치 선택 및 실제 거리순 정렬 */
+.map-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); }
+.map-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.map-gps-btn { padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 600; }
+.map-gps-btn:hover { border-color: var(--accent); color: var(--accent); }
+.map-status { font-size: 12px; color: var(--muted); }
+.map-status.picked { color: var(--ok); font-weight: 600; }
+#map-picker { width: 100%; height: 220px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); overflow: hidden; position: relative; }
+.map-fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; color: var(--muted); font-size: 13px; gap: 4px; }
+.map-results { list-style: none; margin: 0; padding: 0; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); max-height: 170px; overflow-y: auto; }
+.map-results:empty { display: none; }
+.map-results li + li { border-top: 1px solid var(--line); }
+.map-res-btn { width: 100%; text-align: left; padding: 9px 11px; border: 0; background: transparent; display: flex; flex-direction: column; gap: 2px; }
+.map-res-btn:hover { background: var(--bg); }
+.map-res-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.map-res-addr { font-size: 11.5px; color: var(--muted); }
+.dist-tag { display: inline-block; flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: var(--bg); color: var(--accent); border: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.loc-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.loc-bar b { color: var(--ink); }
+.loc-btn { padding: 4px 9px; border: 1.5px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -245,7 +268,7 @@ main > * { flex-shrink: 0; }
   'use strict';
 
   // TODO: 관리자 학번 목록 ('학교코드_학번' 형식, 학교코드: sejong 또는 konkuk)
-  // 여러 명을 지정하려면 ['sejong_20231234', 'konkuk_20235678'] 처럼 추가하세요.  
+  // 여러 명을 지정하려면 ['sejong_20231234', 'konkuk_20235678'] 처럼 추가하세요.
   var ADMIN_IDS = ['sejong_25010793','sejong_26010393','sejong_26010921'];
 
   var KINDS = {
@@ -267,6 +290,13 @@ main > * { flex-shrink: 0; }
   };
 
   var SCHOOLS = { sejong: '세종대학교', konkuk: '건국대학교' };
+  // GPS 권한이 없을 때 사용하는 학교별 기본 좌표 (위도, 경도)
+  var SCHOOL_COORDS = {
+    sejong: { lat: 37.55026, lng: 127.07314, label: '세종대학교' },
+    konkuk: { lat: 37.54251, lng: 127.07305, label: '건국대학교' },
+    '세종대학교': { lat: 37.55026, lng: 127.07314, label: '세종대학교' },
+    '건국대학교': { lat: 37.54251, lng: 127.07305, label: '건국대학교' }
+  };
   // 가입에 쓰는 학교 이메일 도메인 (재학생 여부를 가리는 핵심)
   var SCHOOL_DOMAINS = { sejong: ['sju.ac.kr', 'sejong.ac.kr'], konkuk: ['konkuk.ac.kr'] };
   // 프로토타입용 데모 인증번호 (실제 서비스에서는 학교 메일로 전송)
@@ -279,57 +309,82 @@ main > * { flex-shrink: 0; }
 
   var SEED = [
     { id: 1, kind: 'errand', title: '학생회관 편의점에서 컵라면이랑 삼각김밥 사다 주세요', category: 'delivery',
-      place: '건국대 상허기념도서관 3층 열람실 앞', reward: 2000, date: '2026-11-27', deadline: '18:30',
+      place: '건국대 상허기념도서관 3층 열람실 앞', lat: 37.54192, lng: 127.07381, reward: 2000, date: '2026-11-27', deadline: '18:30',
       detail: '신라면 작은 컵 1개, 참치마요 1개요. 물건값은 받을 때 바로 보내드릴게요.',
       requester: 'seed_B', requesterInfo: iB, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     { id: 2, kind: 'errand', title: '전공 과제 20쪽 흑백 양면 출력', category: 'print',
-      place: '세종대 학생회관 복사실 → 대양AI센터 407호', reward: 1500, date: '2026-11-27', deadline: '13:50',
+      place: '세종대 학생회관 복사실 → 대양AI센터 407호', lat: 37.55112, lng: 127.07578, reward: 1500, date: '2026-11-27', deadline: '13:50',
       detail: '파일은 수락하시면 보내드려요. 2시 수업 전에 받아야 해요.',
       requester: 'seed_C', requesterInfo: iC, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     { id: 3, kind: 'errand', title: '기숙사 택배 보관함에서 상자 하나 찾아 주세요', category: 'parcel',
-      place: '건국대 쿨하우스 1층 → 공학관 로비', reward: 2500, date: '2026-11-28', deadline: '21:00',
+      place: '건국대 쿨하우스 1층 → 공학관 로비', lat: 37.53932, lng: 127.07784, reward: 2500, date: '2026-11-28', deadline: '21:00',
       detail: '신발 상자 크기예요. 보관함 번호는 수락 후 알려드릴게요.',
       requester: 'seed_D', requesterInfo: iD, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     { id: 4, kind: 'meal', title: '학생회관 학식 같이 먹을 분', category: 'cafeteria',
-      place: '세종대 학생회관 지하 1층 식당 앞', reward: 0, date: '2026-11-28', deadline: '12:10',
+      place: '세종대 학생회관 지하 1층 식당 앞', lat: 37.54942, lng: 127.07512, reward: 0, date: '2026-11-28', deadline: '12:10',
       detail: '혼밥이 지겨워서 올려요. 각자 계산하고 30분 정도 먹어요.',
       requester: 'seed_C', requesterInfo: iC, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     { id: 5, kind: 'meal', title: '건대입구 마라탕, 2인 세트 나눠 먹어요', category: 'restaurant',
-      place: '건대입구역 2번 출구 앞', reward: 0, date: '2026-11-28', deadline: '18:00',
+      place: '건대입구역 2번 출구 앞', lat: 37.54039, lng: 127.06923, reward: 0, date: '2026-11-28', deadline: '18:00',
       detail: '2인 세트가 훨씬 싸서요. 맵기는 2단계로 생각 중이에요.',
       requester: 'seed_B', requesterInfo: iB, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     { id: 6, kind: 'share', title: '안 쓰는 전공 서적 3권 나눔해요', category: 'book',
-      place: '세종대 생활관 로비', reward: 0, date: '2026-11-29', deadline: '20:00',
+      place: '세종대 생활관 로비', lat: 37.55188, lng: 127.07384, reward: 0, date: '2026-11-29', deadline: '20:00',
       detail: '한 학기 사용했고 필기는 거의 없어요. 3권 모두 한 번에 가져가실 분이면 좋아요.',
       requester: 'seed_C', requesterInfo: iC, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     { id: 7, kind: 'share', title: '자취방 정리하면서 남은 수건 4장, 미니 선풍기', category: 'household',
-      place: '건국대 후문 앞', reward: 0, date: '2026-11-27', deadline: '19:30',
+      place: '건국대 후문 앞', lat: 37.54476, lng: 127.07615, reward: 0, date: '2026-11-27', deadline: '19:30',
       detail: '수건은 새것에 가깝고 선풍기는 정상 작동해요. 이사 전에 정리하려고 올려요.',
       requester: 'seed_D', requesterInfo: iD, status: 'open', runner: null, runnerInfo: null, ratings: {} },
     // 완료된 거래 기록 — 예시 학생들의 신뢰도(별점·거래 수)를 보여 주기 위한 데이터
-    { id: 101, kind: 'errand', title: '편의점 심부름', category: 'delivery', place: '건국대', reward: 2000,
+    { id: 101, kind: 'errand', title: '편의점 심부름', category: 'delivery', place: '건국대', lat: 37.54251, lng: 127.07305, reward: 2000,
       date: '2026-11-22', deadline: '18:00', detail: '', requester: 'seed_C', requesterInfo: iC,
       status: 'done', runner: 'seed_B', runnerInfo: iB, ratings: { seed_C: { rating: 5, text: '시간 약속을 잘 지켜요.', raterName: '박서연' } } },
-    { id: 102, kind: 'errand', title: '프린트 대행', category: 'print', place: '세종대', reward: 1500,
+    { id: 102, kind: 'errand', title: '프린트 대행', category: 'print', place: '세종대', lat: 37.55026, lng: 127.07314, reward: 1500,
       date: '2026-11-23', deadline: '15:00', detail: '', requester: 'seed_D', requesterInfo: iD,
       status: 'done', runner: 'seed_B', runnerInfo: iB, ratings: { seed_D: { rating: 5, text: '친절하고 꼼꼼했어요.', raterName: '최민재' } } },
-    { id: 103, kind: 'share', title: '전공책 나눔', category: 'book', place: '세종대', reward: 0,
+    { id: 103, kind: 'share', title: '전공책 나눔', category: 'book', place: '세종대', lat: 37.55026, lng: 127.07314, reward: 0,
       date: '2026-11-21', deadline: '17:00', detail: '', requester: 'seed_B', requesterInfo: iB,
       status: 'done', runner: 'seed_C', runnerInfo: iC, ratings: { seed_B: { rating: 5, text: '물건 상태가 설명 그대로였어요.', raterName: '이준서' } } },
-    { id: 104, kind: 'errand', title: '택배 수령', category: 'parcel', place: '건국대', reward: 2500,
+    { id: 104, kind: 'errand', title: '택배 수령', category: 'parcel', place: '건국대', lat: 37.54251, lng: 127.07305, reward: 2500,
       date: '2026-11-24', deadline: '20:00', detail: '', requester: 'seed_C', requesterInfo: iC,
       status: 'done', runner: 'seed_D', runnerInfo: iD, ratings: { seed_C: { rating: 4, text: '좋았습니다.', raterName: '박서연' } } },
-    { id: 105, kind: 'meal', title: '학식 동행', category: 'cafeteria', place: '세종대', reward: 0,
+    { id: 105, kind: 'meal', title: '학식 동행', category: 'cafeteria', place: '세종대', lat: 37.55026, lng: 127.07314, reward: 0,
       date: '2026-11-25', deadline: '12:00', detail: '', requester: 'seed_D', requesterInfo: iD,
       status: 'done', runner: 'seed_C', runnerInfo: iC, ratings: { seed_D: { rating: 5, text: '연락이 빨라요.', raterName: '최민재' } } }
   ];
 
   function own(obj, key) { return typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key); }
   function text(v) { return String(v == null ? '' : v).trim(); }
+  function toNum(v) {
+    if (v === '' || v == null) return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  // 하버사인(Haversine) 공식으로 두 위·경도 사이의 직선거리를 미터(m) 단위로 계산
+  function calcDistance(lat1, lng1, lat2, lng2) {
+    var a1 = toNum(lat1), o1 = toNum(lng1), a2 = toNum(lat2), o2 = toNum(lng2);
+    if (a1 === null || o1 === null || a2 === null || o2 === null) return null;
+    var R = 6371000;
+    var dLat = (a2 - a1) * Math.PI / 180;
+    var dLng = (o2 - o1) * Math.PI / 180;
+    var s1 = Math.sin(dLat / 2);
+    var s2 = Math.sin(dLng / 2);
+    var a = s1 * s1 + Math.cos(a1 * Math.PI / 180) * Math.cos(a2 * Math.PI / 180) * s2 * s2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function formatDistance(meters) {
+    if (meters == null || !isFinite(meters)) return '';
+    if (meters < 10) return '10m 이내';
+    if (meters < 1000) return Math.round(meters / 10) * 10 + 'm';
+    return (meters / 1000).toFixed(1) + 'km';
+  }
 
   function createState(seed) {
     var posts = (seed || SEED).map(function (e) {
-      return Object.assign({ status: 'open', runner: null, runnerInfo: null, ratings: {} }, e);
+      return Object.assign({ status: 'open', runner: null, runnerInfo: null, ratings: {}, lat: null, lng: null }, e);
     });
     return { user: null, posts: posts, accounts: {} };
   }
@@ -483,6 +538,8 @@ main > * { flex-shrink: 0; }
     if (kind.reward && !/^\d{1,7}$/.test(rewardText)) {
       return { ok: false, error: '수고비는 0원 이상의 숫자로 적어 주세요.' };
     }
+    var lat = toNum(input.lat);
+    var lng = toNum(input.lng);
     var postId = Date.now() * 100 + Math.floor(Math.random() * 100);
     var post = {
       id: postId,
@@ -490,6 +547,8 @@ main > * { flex-shrink: 0; }
       title: title,
       category: input.category,
       place: place,
+      lat: lat,
+      lng: lng,
       reward: kind.reward ? parseInt(rewardText, 10) : 0,
       date: text(input.date),
       deadline: text(input.deadline),
@@ -546,7 +605,9 @@ main > * { flex-shrink: 0; }
   }
 
   var api = {
-    ADMIN_IDS: ADMIN_IDS, KINDS: KINDS, SCHOOLS: SCHOOLS, SCHOOL_DOMAINS: SCHOOL_DOMAINS, GENDERS: GENDERS, DEMO_CODE: DEMO_CODE, SEED: SEED,
+    ADMIN_IDS: ADMIN_IDS, KINDS: KINDS, SCHOOLS: SCHOOLS, SCHOOL_COORDS: SCHOOL_COORDS,
+    SCHOOL_DOMAINS: SCHOOL_DOMAINS, GENDERS: GENDERS, DEMO_CODE: DEMO_CODE, SEED: SEED,
+    calcDistance: calcDistance, formatDistance: formatDistance,
     createState: createState, emailSchool: emailSchool, requestCode: requestCode, register: register,
     login: login, logout: logout, deletePost: deletePost, deleteAccount: deleteAccount, isAdmin: isAdmin, ratePost: ratePost, trustOf: trustOf,
     find: find, canChat: canChat, addPost: addPost, acceptPost: acceptPost,
@@ -633,12 +694,16 @@ main > * { flex-shrink: 0; }
 
   var view = { name: 'home', id: null, back: 'home', kind: 'errand', category: 'all', mineTab: 'posted',
     draft: null, error: '', ratingStar: 0, ratingText: '', reportId: null, sort: 'new',
+    userLoc: null, locStatus: 'idle',
     authMode: 'signup',
     signupDraft: { school: '', studentId: '', email: '', code: '', codeSent: false, verified: false, gender: '', nickname: '', password: '', password2: '' },
     loginDraft: { email: '', password: '' } };
   var toastTimer = null;
   var chatMessages = [];
   var unsubscribeChat = null;
+
+  // 작성 화면 전용 카카오맵 인스턴스 상태
+  var mapState = { map: null, marker: null, places: null, geocoder: null, results: [] };
 
   function blankSignup() { view.signupDraft = { school: '', studentId: '', email: '', code: '', codeSent: false, verified: false, gender: '', nickname: '', password: '', password2: '' }; }
   function resetRating() { view.ratingStar = 0; view.ratingText = ''; }
@@ -711,6 +776,52 @@ main > * { flex-shrink: 0; }
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
+  // 거리 계산 기준 좌표: GPS 위치가 있으면 GPS, 없으면 로그인한 학교 기본 좌표
+  function getSchoolFallback() {
+    var school = state.user ? state.user.school : '세종대학교';
+    var base = L.SCHOOL_COORDS[school] || L.SCHOOL_COORDS.sejong;
+    return { lat: base.lat, lng: base.lng, isGps: false, label: base.label };
+  }
+
+  function getOrigin() {
+    if (view.userLoc && view.userLoc.lat != null && view.userLoc.lng != null) {
+      return view.userLoc;
+    }
+    return getSchoolFallback();
+  }
+
+  function requestMyLocation(showNotice) {
+    if (!navigator.geolocation) {
+      view.userLoc = getSchoolFallback();
+      view.locStatus = 'fallback';
+      if (showNotice) toast('이 브라우저는 GPS를 지원하지 않아 ' + view.userLoc.label + ' 기준으로 정렬해요.');
+      render();
+      return;
+    }
+    view.locStatus = 'loading';
+    if (view.name === 'home') render();
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        view.userLoc = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          isGps: true,
+          label: '내 현재 위치(GPS)'
+        };
+        view.locStatus = 'gps';
+        if (showNotice) toast('내 현재 위치 기준으로 거리를 계산했어요.');
+        if (view.name === 'home' || view.name === 'detail') render();
+      },
+      function () {
+        view.userLoc = getSchoolFallback();
+        view.locStatus = 'fallback';
+        if (showNotice) toast('위치 권한이 없어 ' + view.userLoc.label + ' 기준으로 정렬해요.');
+        if (view.name === 'home') render();
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    );
+  }
+
   function stopChatSubscription() {
     if (unsubscribeChat) {
       unsubscribeChat();
@@ -739,13 +850,20 @@ main > * { flex-shrink: 0; }
     return seg('kind', KIND_KEYS.map(function (k) { return [k, L.KINDS[k].label]; }), view.kind, '서비스 고르기');
   };
 
+  function distBadgeHtml(e) {
+    var origin = getOrigin();
+    var m = L.calcDistance(origin.lat, origin.lng, e.lat, e.lng);
+    if (m === null) return '';
+    return '<span class="dist-tag">약 ' + L.formatDistance(m) + '</span>';
+  }
+
   function card(e, showKind) {
     var k = L.KINDS[e.kind];
     return '<li><button class="card kind-' + e.kind + '" type="button" data-open="' + e.id + '">' +
       '<span class="card-top"><span class="tag">' + (showKind ? k.label + ' · ' : '') + k.categories[e.category] + '</span>' +
       '<span class="status status-' + e.status + '">' + k.status[e.status] + '</span></span>' +
       '<span class="card-title">' + escapeHtml(e.title) + '</span>' +
-      '<span class="card-place">' + escapeHtml(e.place) + '</span>' +
+      '<span class="card-place-row"><span class="card-place">' + escapeHtml(e.place) + '</span>' + distBadgeHtml(e) + '</span>' +
       '<span class="card-trust">' + trustChip(e.requester) + genderChip(e.requesterInfo) + '</span>' +
       '<span class="card-bottom"><span>' + badge(e) + (e.immediate ? ' <span class="now-tag">바로 출근 원해요</span>' : '') + '</span><span class="deadline">' + when(e) + '</span></span>' +
       '</button></li>';
@@ -753,10 +871,9 @@ main > * { flex-shrink: 0; }
 
   function empty(text) { return '<p class="empty">' + text + '</p>'; }
 
-  // 정렬: 최신순(기본) / 마감임박순 / 금액순 / 거리순(같은 학교 먼저)
+  // 정렬: 최신순(기본) / 마감임박순 / 금액순 / 거리순(실제 좌표 기반 직선거리 오름차순)
   function sortPosts(list, mode) {
     var arr = list.slice();
-    var mySchool = state.user ? state.user.school : '';
     if (mode === 'deadline') {
       arr.sort(function (a, b) {
         var ka = (a.date || '9999-12-31') + 'T' + (a.deadline || '23:59');
@@ -766,10 +883,13 @@ main > * { flex-shrink: 0; }
     } else if (mode === 'price') {
       arr.sort(function (a, b) { return (b.reward - a.reward) || (b.id - a.id); });
     } else if (mode === 'distance') {
+      var origin = getOrigin();
       arr.sort(function (a, b) {
-        var ra = (a.requesterInfo && a.requesterInfo.school === mySchool) ? 0 : 1;
-        var rb = (b.requesterInfo && b.requesterInfo.school === mySchool) ? 0 : 1;
-        return (ra - rb) || (b.id - a.id);
+        var da = L.calcDistance(origin.lat, origin.lng, a.lat, a.lng);
+        var db = L.calcDistance(origin.lat, origin.lng, b.lat, b.lng);
+        var va = da === null ? Infinity : da;
+        var vb = db === null ? Infinity : db;
+        return (va - vb) || (b.id - a.id);
       });
     }
     return arr;
@@ -847,10 +967,21 @@ main > * { flex-shrink: 0; }
     var sorts = [['new', '최신순'], ['deadline', '마감임박순'], ['price', '금액순'], ['distance', '거리순']];
     var sortBar = '<div class="sortbar"><label for="sort-select">정렬</label><select id="sort-select" aria-label="정렬 기준">' +
       sorts.map(function (s) { return '<option value="' + s[0] + '"' + (view.sort === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div>';
+    var locBar = '';
+    if (view.sort === 'distance') {
+      var origin = getOrigin();
+      var locText = view.locStatus === 'loading'
+        ? '📍 <b>현재 위치(GPS) 확인 중...</b>'
+        : origin.isGps
+          ? '📍 <b>내 현재 위치(GPS)</b> 기준 거리순'
+          : '📍 <b>' + escapeHtml(origin.label) + '</b> 기준 (GPS 미허용)';
+      locBar = '<div class="loc-bar"><span>' + locText + '</span>' +
+        '<button type="button" class="loc-btn" data-refreshloc>내 위치 갱신</button></div>';
+    }
     return '<div class="banner">🔒&nbsp;<span><b>세종대·건국대 학생만</b> 학교 이메일 인증 후 이용해요. 거래가 끝나면 서로 별점을 남겨 신뢰도가 쌓여요.</span></div>' +
       kindSeg() +
       '<h1>' + T[view.kind].homeTitle + ' <span class="count">' + list.length + '</span></h1>' +
-      sortBar +
+      sortBar + locBar +
       '<div class="chips" role="group" aria-label="종류로 거르기">' + chips.map(function (c) {
         return '<button type="button" class="chip" data-cat="' + c[0] + '" aria-pressed="' + (view.category === c[0]) + '">' + c[1] + '</button>';
       }).join('') + '</div>' +
@@ -860,12 +991,16 @@ main > * { flex-shrink: 0; }
 
   function renderNew() {
     var k = L.KINDS[view.kind], t = T[view.kind];
-    var d = view.draft || { title: '', category: '', place: '', reward: '', date: '', deadline: '', detail: '', immediate: false };
+    var d = view.draft || { title: '', category: '', place: '', mapQuery: '', lat: null, lng: null, reward: '', date: '', deadline: '', detail: '', immediate: false };
     var cats = Object.keys(k.categories);
     var current = cats.indexOf(d.category) >= 0 ? d.category : cats[0];
     var opts = cats.map(function (c) {
       return '<option value="' + c + '"' + (current === c ? ' selected' : '') + '>' + k.categories[c] + '</option>';
     }).join('');
+    var hasCoord = d.lat !== null && d.lat !== '' && d.lng !== null && d.lng !== '';
+    var mapStatusText = hasCoord
+      ? '✓ 위치 좌표 지정됨 (' + Number(d.lat).toFixed(4) + ', ' + Number(d.lng).toFixed(4) + ')'
+      : '지도 검색 또는 지도 클릭으로 위치를 지정하세요.';
     var dateTime = '<div class="row">' +
       '<div><label for="f-date">날짜</label><input id="f-date" name="date" type="date" value="' + escapeHtml(d.date) + '"></div>' +
       '<div><label for="f-deadline">' + t.timeLabel + '</label><input id="f-deadline" name="deadline" type="time" value="' + escapeHtml(d.deadline) + '"></div>' +
@@ -878,6 +1013,20 @@ main > * { flex-shrink: 0; }
       '<label for="f-category">종류</label><select id="f-category" name="category">' + opts + '</select>' +
       '<label for="f-place">' + t.placeLabel + '</label>' +
       '<input id="f-place" name="place" maxlength="60" placeholder="' + t.placePh + '" value="' + escapeHtml(d.place) + '">' +
+      '<input id="f-lat" name="lat" type="hidden" value="' + (hasCoord ? escapeHtml(d.lat) : '') + '">' +
+      '<input id="f-lng" name="lng" type="hidden" value="' + (hasCoord ? escapeHtml(d.lng) : '') + '">' +
+      '<div class="map-wrap">' +
+      '<div class="inline-row">' +
+      '<input id="map-search-input" type="text" placeholder="지도 장소 검색 (예: 세종대 학생회관)" value="' + escapeHtml(d.mapQuery || '') + '" aria-label="지도 장소 검색">' +
+      '<button type="button" data-mapsearch>지도 검색</button>' +
+      '</div>' +
+      '<ul class="map-results" id="map-results"></ul>' +
+      '<div id="map-picker"></div>' +
+      '<div class="map-tools">' +
+      '<button type="button" class="map-gps-btn" data-mapmypos>📍 내 현재 위치로 핀 찍기</button>' +
+      '<span class="map-status' + (hasCoord ? ' picked' : '') + '" id="map-status">' + mapStatusText + '</span>' +
+      '</div>' +
+      '</div>' +
       (k.reward ? '<label for="f-reward">수고비 (원)</label><input id="f-reward" name="reward" inputmode="numeric" placeholder="2000" value="' + escapeHtml(d.reward) + '">' +
         '<p class="price-hint" id="price-hint">적정가격은 <b>' + (PRICE_HINTS[current] || PRICE_HINTS.etc) + '</b> 정도예요.</p>' : '') +
       dateTime +
@@ -887,6 +1036,172 @@ main > * { flex-shrink: 0; }
       '<button class="primary" type="submit">' + t.submit + '</button>' +
       '<p class="hint">' + t.hint + '</p>' +
       '</form>';
+  }
+
+  // 작성 화면 지도 핀 좌표 반영 공통 함수
+  function setPickedCoord(lat, lng, labelText, fillPlaceIfEmpty, forceFillPlace) {
+    var nLat = Number(lat), nLng = Number(lng);
+    if (!isFinite(nLat) || !isFinite(nLng)) return;
+    if (!view.draft) {
+      readDraft();
+      if (!view.draft) view.draft = { title: '', category: '', place: '', mapQuery: '', lat: null, lng: null, reward: '', date: '', deadline: '', detail: '', immediate: false };
+    }
+    view.draft.lat = nLat;
+    view.draft.lng = nLng;
+    var latEl = $('f-lat'), lngEl = $('f-lng');
+    if (latEl) latEl.value = String(nLat);
+    if (lngEl) lngEl.value = String(nLng);
+
+    var placeEl = $('f-place');
+    if (placeEl && labelText) {
+      if (forceFillPlace || (fillPlaceIfEmpty && !placeEl.value.trim())) {
+        placeEl.value = labelText;
+        view.draft.place = labelText;
+      }
+    }
+
+    var stEl = $('map-status');
+    if (stEl) {
+      stEl.className = 'map-status picked';
+      stEl.textContent = labelText
+        ? '✓ 위치 지정됨: ' + labelText
+        : '✓ 위치 좌표 지정됨 (' + nLat.toFixed(4) + ', ' + nLng.toFixed(4) + ')';
+    }
+
+    if (mapState.map && root.kakao && root.kakao.maps) {
+      var ll = new root.kakao.maps.LatLng(nLat, nLng);
+      if (!mapState.marker) {
+        mapState.marker = new root.kakao.maps.Marker({ position: ll, map: mapState.map });
+      } else {
+        mapState.marker.setPosition(ll);
+        mapState.marker.setMap(mapState.map);
+      }
+      mapState.map.panTo(ll);
+    }
+  }
+
+  function renderMapResults(items) {
+    var ul = $('map-results');
+    if (!ul) return;
+    mapState.results = items || [];
+    if (!mapState.results.length) {
+      ul.innerHTML = '';
+      return;
+    }
+    ul.innerHTML = mapState.results.slice(0, 6).map(function (it, idx) {
+      var addr = it.road_address_name || it.address_name || '';
+      return '<li><button type="button" class="map-res-btn" data-mappick="' + idx + '">' +
+        '<span class="map-res-name">' + escapeHtml(it.place_name) + '</span>' +
+        (addr ? '<span class="map-res-addr">' + escapeHtml(addr) + '</span>' : '') +
+        '</button></li>';
+    }).join('');
+  }
+
+  function runMapSearch() {
+    var inp = $('map-search-input');
+    var q = inp ? inp.value.trim() : '';
+    if (!q) return toast('검색할 장소 이름을 입력해 주세요.');
+    if (!mapState.places) return toast('카카오맵 API 키를 먼저 설정해 주세요.');
+    var origin = getOrigin();
+    var opts = {};
+    if (root.kakao && root.kakao.maps) {
+      opts.location = new root.kakao.maps.LatLng(origin.lat, origin.lng);
+      opts.radius = 5000;
+    }
+    mapState.places.keywordSearch(q, function (data, status) {
+      var S = root.kakao.maps.services.Status;
+      if (status === S.OK && data && data.length) {
+        renderMapResults(data);
+      } else if (status === S.ZERO_RESULT) {
+        renderMapResults([]);
+        toast('검색 결과가 없어요. 건물명이나 역 이름으로 다시 검색해 보세요.');
+      } else {
+        renderMapResults([]);
+        toast('장소 검색에 실패했어요. 카카오맵 설정을 확인해 주세요.');
+      }
+    }, opts);
+  }
+
+  function pinMyLocationOnMap() {
+    if (!navigator.geolocation) {
+      return toast('이 브라우저는 GPS 위치 확인을 지원하지 않아요.');
+    }
+    toast('현재 위치를 확인하고 있어요...');
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        view.userLoc = { lat: lat, lng: lng, isGps: true, label: '내 현재 위치(GPS)' };
+        view.locStatus = 'gps';
+        setPickedCoord(lat, lng, '', false, false);
+        if (mapState.geocoder && root.kakao && root.kakao.maps) {
+          mapState.geocoder.coord2Address(lng, lat, function (res, status) {
+            if (status === root.kakao.maps.services.Status.OK && res && res[0]) {
+              var addr = (res[0].road_address && res[0].road_address.address_name) ||
+                (res[0].address && res[0].address.address_name) || '';
+              if (addr) setPickedCoord(lat, lng, addr, true, false);
+            }
+          });
+        }
+        toast('내 현재 위치로 핀을 찍었어요.');
+      },
+      function () {
+        toast('위치 권한을 허용해야 현재 위치로 핀을 찍을 수 있어요.');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  function initMapPicker() {
+    var box = $('map-picker');
+    if (!box) return;
+    mapState = { map: null, marker: null, places: null, geocoder: null, results: [] };
+
+    if (!root.kakao || !root.kakao.maps) {
+      box.innerHTML = '<div class="map-fallback"><b>카카오맵을 불러오지 못했어요.</b><span>&lt;head&gt;의 JavaScript 키와 도메인 등록을 확인해 주세요.</span></div>';
+      return;
+    }
+
+    var setup = function () {
+      var targetBox = $('map-picker');
+      if (!targetBox || view.name !== 'new') return;
+      var d = view.draft || {};
+      var hasCoord = d.lat !== null && d.lat !== '' && d.lat !== undefined && d.lng !== null && d.lng !== '' && d.lng !== undefined;
+      var origin = getOrigin();
+      var startLat = hasCoord ? Number(d.lat) : origin.lat;
+      var startLng = hasCoord ? Number(d.lng) : origin.lng;
+      var center = new root.kakao.maps.LatLng(startLat, startLng);
+
+      targetBox.innerHTML = '';
+      var map = new root.kakao.maps.Map(targetBox, { center: center, level: 3 });
+      mapState.map = map;
+      mapState.places = new root.kakao.maps.services.Places();
+      mapState.geocoder = new root.kakao.maps.services.Geocoder();
+
+      if (hasCoord) {
+        mapState.marker = new root.kakao.maps.Marker({ position: center, map: map });
+      }
+
+      root.kakao.maps.event.addListener(map, 'click', function (mouseEvent) {
+        var ll = mouseEvent.latLng;
+        var lat = ll.getLat(), lng = ll.getLng();
+        renderMapResults([]);
+        setPickedCoord(lat, lng, '', false, false);
+        mapState.geocoder.coord2Address(lng, lat, function (res, status) {
+          if (status === root.kakao.maps.services.Status.OK && res && res[0]) {
+            var addr = (res[0].road_address && res[0].road_address.address_name) ||
+              (res[0].address && res[0].address.address_name) || '';
+            if (addr) setPickedCoord(lat, lng, addr, true, false);
+          }
+        });
+      });
+    };
+
+    if (typeof root.kakao.maps.load === 'function') {
+      root.kakao.maps.load(setup);
+    } else {
+      setup();
+    }
   }
 
   function renderDetail() {
@@ -928,6 +1243,7 @@ main > * { flex-shrink: 0; }
 
     var steps = ['open', 'in_progress', 'done'];
     var at = steps.indexOf(e.status);
+    var distHtml = distBadgeHtml(e);
     return back +
       '<article class="detail kind-' + e.kind + '">' +
       '<span class="card-top"><span class="tag">' + k.label + ' · ' + k.categories[e.category] + '</span></span>' +
@@ -939,7 +1255,7 @@ main > * { flex-shrink: 0; }
       (e.runner ? trustCard(e.runnerInfo, e.runner, t.taker, running) : '') +
       '<dl>' + (k.reward ? '<dt>수고비</dt><dd>' + badge(e) + '</dd>' : '<dt>비용</dt><dd>' + badge(e) + '</dd>') +
       (e.immediate ? '<dt>출근</dt><dd><span class="now-tag">바로 출근 원해요</span></dd>' : '') +
-      '<dt>' + t.placeLabel + '</dt><dd>' + escapeHtml(e.place) + '</dd>' +
+      '<dt>' + t.placeLabel + '</dt><dd>' + escapeHtml(e.place) + (distHtml ? ' ' + distHtml : '') + '</dd>' +
       '<dt>일시</dt><dd>' + escapeHtml(dtstr(e)) + '</dd>' +
       '</dl>' +
       (e.detail ? '<p class="detail-text">' + escapeHtml(e.detail) + '</p>' : '') +
@@ -1058,6 +1374,9 @@ main > * { flex-shrink: 0; }
       var box = $('chat-messages');
       if (box) box.scrollTop = box.scrollHeight;
     }
+    if (view.name === 'new') {
+      initMapPicker();
+    }
     var tab = (view.name === 'detail' || view.name === 'chat') ? view.back : view.name;
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
       if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -1069,8 +1388,14 @@ main > * { flex-shrink: 0; }
   function readDraft() {
     var f = $('new-form');
     if (f) {
+      var ms = $('map-search-input');
+      var latVal = f.lat && f.lat.value !== '' ? Number(f.lat.value) : null;
+      var lngVal = f.lng && f.lng.value !== '' ? Number(f.lng.value) : null;
       view.draft = {
         title: f.title.value, category: f.category.value, place: f.place.value,
+        mapQuery: ms ? ms.value : (view.draft ? view.draft.mapQuery : ''),
+        lat: isFinite(latVal) ? latVal : null,
+        lng: isFinite(lngVal) ? lngVal : null,
         reward: f.reward ? f.reward.value : (view.draft ? view.draft.reward : ''),
         date: f.date.value, deadline: f.deadline.value, detail: f.detail.value,
         immediate: f.immediate ? f.immediate.checked : false
@@ -1093,7 +1418,7 @@ main > * { flex-shrink: 0; }
   root.onRemotePostsUpdate = function (remoteList) {
     state.posts = remoteList;
     if (!state.user) return;
-    // 글 작성 중이거나 채팅 입력 중에는 입력창 초기화를 막기 위해 전체 리렌더를 피한다.
+    // 글 작성 중이거나 채팅 입력 중에는 입력창·지도 초기화를 막기 위해 전체 리렌더를 피한다.
     if (view.name === 'chat') {
       var cur = L.find(state, view.id);
       var statusEl = $('chat-status');
@@ -1122,10 +1447,33 @@ main > * { flex-shrink: 0; }
     state.accounts = accts;
   };
 
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target && ev.target.id === 'map-search-input' && ev.key === 'Enter') {
+      ev.preventDefault();
+      runMapSearch();
+    }
+  });
+
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest('button');
     if (!t) return;
     var d = t.dataset;
+
+    // 작성 화면 지도 내 액션은 전체 DOM을 리렌더하지 않고 즉시 처리
+    if ('mapsearch' in d) { runMapSearch(); return; }
+    if ('mapmypos' in d) { pinMyLocationOnMap(); return; }
+    if ('mappick' in d) {
+      var idx = Number(d.mappick);
+      var item = mapState.results[idx];
+      if (item) {
+        setPickedCoord(item.y, item.x, item.place_name, true, true);
+        renderMapResults([]);
+        toast('위치를 "' + item.place_name + '"(으)로 지정했어요.');
+      }
+      return;
+    }
+    if ('refreshloc' in d) { requestMyLocation(true); return; }
+
     readDraft();
     if (d.authmode) { view.authMode = d.authmode; view.error = ''; return render(); }
     if ('sendcode' in d) {
@@ -1213,6 +1561,8 @@ main > * { flex-shrink: 0; }
       stopChatSubscription();
       L.logout(state);
       saveUser();
+      view.userLoc = null;
+      view.locStatus = 'idle';
       view.authMode = 'login'; view.loginDraft = { email: '', password: '' }; blankSignup();
       return go('home', { kind: 'errand', category: 'all' });
     }
@@ -1275,13 +1625,19 @@ main > * { flex-shrink: 0; }
     toast('글을 올렸어요.');
   });
 
-  // 심부름 종류를 바꾸면 적정가격 안내도 바뀐다
+  // 심부름 종류를 바꾸면 적정가격 안내도 바뀌고, 정렬을 거리순으로 바꾸면 GPS 위치를 요청한다
   document.addEventListener('change', function (ev) {
     if (ev.target && ev.target.id === 'f-category') {
       var h = $('price-hint');
       if (h && PRICE_HINTS[ev.target.value]) h.innerHTML = '적정가격은 <b>' + PRICE_HINTS[ev.target.value] + '</b> 정도예요.';
     }
-    if (ev.target && ev.target.id === 'sort-select') { view.sort = ev.target.value; render(); }
+    if (ev.target && ev.target.id === 'sort-select') {
+      view.sort = ev.target.value;
+      render();
+      if (view.sort === 'distance' && view.locStatus !== 'gps') {
+        requestMyLocation(true);
+      }
+    }
   });
 
   render();
@@ -1358,7 +1714,5 @@ main > * { flex-shrink: 0; }
     };
   }
 </script>
-</body>
-</html>
 </body>
 </html>

@@ -54,11 +54,11 @@ button:disabled { cursor: not-allowed; }
 .app { height: 100%; max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; background: var(--bg); position: relative; }
 @media (min-width: 480px) { .app { border-inline: 1px solid var(--line); } }
 
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--accent); color: var(--accent-ink); }
-.brand { font-family: var(--font-display); font-size: 22px; letter-spacing: .5px; }
-.user { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1.5px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font-size: 13px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: var(--accent); color: var(--accent-ink); }
+.brand { font-family: var(--font-display); font-size: 22px; letter-spacing: .5px; white-space: nowrap; }
+.user { display: flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1.5px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font-size: 12.5px; }
 .user b { font-weight: 600; }
-.user small { opacity: .85; font-size: 12px; }
+.user small { opacity: .85; font-size: 11.5px; }
 
 main { flex: 1; overflow-y: auto; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 h1 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.25; margin: 0; text-wrap: balance; }
@@ -75,7 +75,8 @@ h1 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-h
 .card-title { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .card-place-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card-place { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
-.card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.card-badges { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; border: 1.5px solid var(--ink); }
 .status { font-size: 12px; font-weight: 600; }
 .status::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: currentColor; }
@@ -137,8 +138,8 @@ dd { margin: 0; overflow-wrap: anywhere; justify-self: start; }
 
 /* 로그인 */
 .guest .tabs, .guest .actions { display: none; }
-.actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.logout { padding: 6px 10px; border: 1.5px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font-size: 12px; white-space: nowrap; }
+.actions { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.logout { padding: 5px 9px; border: 1.5px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font-size: 12px; white-space: nowrap; }
 .top { flex-wrap: wrap; }
 .login { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
 .eyebrow { margin: 0; align-self: flex-start; background: var(--mark); color: var(--mark-ink); font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 3px; }
@@ -154,7 +155,7 @@ main > * { flex-shrink: 0; }
 /* 1:1 실시간 채팅 */
 .in-chat .tabs { display: none; }
 .in-chat main { overflow: hidden; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
-.chat-head { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.chat-head { display: flex; flex-direction: column; gap: 5px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .chat-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .chat-head-title { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-head-peer { color: var(--muted); font-size: 13px; }
@@ -195,6 +196,11 @@ main > * { flex-shrink: 0; }
 .trust-line .rv { color: var(--star); font-weight: 700; }
 .review { color: var(--ink); font-size: 13px; }
 .cost-note { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--muted); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); }
+.cost-note b { color: var(--ink); }
+.cost-note.escrow-held { border-color: var(--run); color: var(--ink); }
+.cost-note.escrow-held b { color: var(--run); }
+.cost-note.escrow-done { border-color: var(--ok); color: var(--ink); }
+.cost-note.escrow-done b { color: var(--ok); }
 .rate { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1.5px dashed var(--accent); border-radius: 10px; }
 .rate p { margin: 0; font-size: 14px; font-weight: 600; }
 .stars { display: flex; gap: 4px; }
@@ -240,6 +246,38 @@ main > * { flex-shrink: 0; }
 .loc-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .loc-bar b { color: var(--ink); }
 .loc-btn { padding: 4px 9px; border: 1.5px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* 가상 포인트 에스크로 시뮬레이션 UI */
+.pts-pill { padding: 4px 9px; border: 0; border-radius: 999px; background: var(--mark); color: var(--mark-ink); font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.escrow-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; border: 1.2px solid var(--run); color: var(--run); white-space: nowrap; }
+.escrow-chip.done { border-color: var(--ok); color: var(--ok); }
+.balance-hint { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.balance-hint b { color: var(--accent); }
+.chat-escrow { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--bg); border: 1.2px solid var(--run); color: var(--run); font-variant-numeric: tabular-nums; }
+.chat-escrow.done { border-color: var(--ok); color: var(--ok); }
+.wallet-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.wallet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wallet-head b { font-size: 15px; }
+.demo-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wallet-stat { padding: 10px 11px; border-radius: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
+.wallet-stat small { font-size: 11.5px; color: var(--muted); }
+.wallet-stat strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.wallet-stat.avail strong { color: var(--accent); }
+.wallet-stat.held strong { color: var(--run); }
+.wallet-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wallet-charge { padding: 8px 12px; border: 1.5px solid var(--accent); border-radius: 8px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.wallet-charge:hover { background: var(--accent); color: var(--accent-ink); }
+.wallet-note { font-size: 11.5px; color: var(--muted); margin: 0; }
+.wallet-logs { list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+.wallet-log { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.wallet-log-main { display: flex; flex-direction: column; min-width: 0; }
+.wallet-log-title { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wallet-log-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wallet-amt { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wallet-amt.plus { color: var(--ok); }
+.wallet-amt.minus { color: var(--run); }
+.wallet-empty { margin: 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); text-align: center; }
 </style>
 </head>
 <body>
@@ -247,6 +285,7 @@ main > * { flex-shrink: 0; }
   <header class="top">
     <span class="brand">광진모아</span>
     <div class="actions">
+      <button class="pts-pill" type="button" data-go="mine" id="user-pts" title="내 가상 지갑 보기"></button>
       <span class="user">
         <b id="user-name"></b><small id="user-dept"></small>
       </span>
@@ -270,6 +309,10 @@ main > * { flex-shrink: 0; }
   // TODO: 관리자 학번 목록 ('학교코드_학번' 형식, 학교코드: sejong 또는 konkuk)
   // 여러 명을 지정하려면 ['sejong_20231234', 'konkuk_20235678'] 처럼 추가하세요.
   var ADMIN_IDS = ['sejong_25010793','sejong_26010393','sejong_26010921'];
+
+  // 가상 포인트 에스크로 시뮬레이션 초기 지급액
+  var INITIAL_POINTS = 50000;
+  var MAX_WALLET_LOGS = 20;
 
   var KINDS = {
     errand: {
@@ -303,55 +346,92 @@ main > * { flex-shrink: 0; }
   var DEMO_CODE = '123456';
   var GENDERS = { female: '여성', male: '남성' };
 
-  var iB = { name: '이준서', school: '건국대학교', verified: true, gender: 'male' };
-  var iC = { name: '박서연', school: '세종대학교', verified: true, gender: 'female' };
-  var iD = { name: '최민재', school: '건국대학교', verified: true, gender: 'male' };
+  // 조원 3명의 학번(ADMIN_IDS) 기반 기본 프로필
+  // (해당 학번으로 실제 회원가입을 완료하면 가입 시 입력한 닉네임·성별이 자동으로 연동됩니다)
+  var iM1 = { name: '조원 0793', school: '세종대학교', verified: true, gender: '' };
+  var iM2 = { name: '조원 0393', school: '세종대학교', verified: true, gender: '' };
+  var iM3 = { name: '조원 0921', school: '세종대학교', verified: true, gender: '' };
 
   var SEED = [
+    // 심부름 (조원 3명 각 1건 — 수락 시 실시간 1:1 채팅 · 완료 정산 시연 가능)
     { id: 1, kind: 'errand', title: '학생회관 편의점에서 컵라면이랑 삼각김밥 사다 주세요', category: 'delivery',
-      place: '건국대 상허기념도서관 3층 열람실 앞', lat: 37.54192, lng: 127.07381, reward: 2000, date: '2026-11-27', deadline: '18:30',
-      detail: '신라면 작은 컵 1개, 참치마요 1개요. 물건값은 받을 때 바로 보내드릴게요.',
-      requester: 'seed_B', requesterInfo: iB, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    { id: 2, kind: 'errand', title: '전공 과제 20쪽 흑백 양면 출력', category: 'print',
-      place: '세종대 학생회관 복사실 → 대양AI센터 407호', lat: 37.55112, lng: 127.07578, reward: 1500, date: '2026-11-27', deadline: '13:50',
-      detail: '파일은 수락하시면 보내드려요. 2시 수업 전에 받아야 해요.',
-      requester: 'seed_C', requesterInfo: iC, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    { id: 3, kind: 'errand', title: '기숙사 택배 보관함에서 상자 하나 찾아 주세요', category: 'parcel',
-      place: '건국대 쿨하우스 1층 → 공학관 로비', lat: 37.53932, lng: 127.07784, reward: 2500, date: '2026-11-28', deadline: '21:00',
-      detail: '신발 상자 크기예요. 보관함 번호는 수락 후 알려드릴게요.',
-      requester: 'seed_D', requesterInfo: iD, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    { id: 4, kind: 'meal', title: '학생회관 학식 같이 먹을 분', category: 'cafeteria',
-      place: '세종대 학생회관 지하 1층 식당 앞', lat: 37.54942, lng: 127.07512, reward: 0, date: '2026-11-28', deadline: '12:10',
-      detail: '혼밥이 지겨워서 올려요. 각자 계산하고 30분 정도 먹어요.',
-      requester: 'seed_C', requesterInfo: iC, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    { id: 5, kind: 'meal', title: '건대입구 마라탕, 2인 세트 나눠 먹어요', category: 'restaurant',
-      place: '건대입구역 2번 출구 앞', lat: 37.54039, lng: 127.06923, reward: 0, date: '2026-11-28', deadline: '18:00',
-      detail: '2인 세트가 훨씬 싸서요. 맵기는 2단계로 생각 중이에요.',
-      requester: 'seed_B', requesterInfo: iB, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    { id: 6, kind: 'share', title: '안 쓰는 전공 서적 3권 나눔해요', category: 'book',
-      place: '세종대 생활관 로비', lat: 37.55188, lng: 127.07384, reward: 0, date: '2026-11-29', deadline: '20:00',
-      detail: '한 학기 사용했고 필기는 거의 없어요. 3권 모두 한 번에 가져가실 분이면 좋아요.',
-      requester: 'seed_C', requesterInfo: iC, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    { id: 7, kind: 'share', title: '자취방 정리하면서 남은 수건 4장, 미니 선풍기', category: 'household',
-      place: '건국대 후문 앞', lat: 37.54476, lng: 127.07615, reward: 0, date: '2026-11-27', deadline: '19:30',
-      detail: '수건은 새것에 가깝고 선풍기는 정상 작동해요. 이사 전에 정리하려고 올려요.',
-      requester: 'seed_D', requesterInfo: iD, status: 'open', runner: null, runnerInfo: null, ratings: {} },
-    // 완료된 거래 기록 — 예시 학생들의 신뢰도(별점·거래 수)를 보여 주기 위한 데이터
-    { id: 101, kind: 'errand', title: '편의점 심부름', category: 'delivery', place: '건국대', lat: 37.54251, lng: 127.07305, reward: 2000,
-      date: '2026-11-22', deadline: '18:00', detail: '', requester: 'seed_C', requesterInfo: iC,
-      status: 'done', runner: 'seed_B', runnerInfo: iB, ratings: { seed_C: { rating: 5, text: '시간 약속을 잘 지켜요.', raterName: '박서연' } } },
-    { id: 102, kind: 'errand', title: '프린트 대행', category: 'print', place: '세종대', lat: 37.55026, lng: 127.07314, reward: 1500,
-      date: '2026-11-23', deadline: '15:00', detail: '', requester: 'seed_D', requesterInfo: iD,
-      status: 'done', runner: 'seed_B', runnerInfo: iB, ratings: { seed_D: { rating: 5, text: '친절하고 꼼꼼했어요.', raterName: '최민재' } } },
-    { id: 103, kind: 'share', title: '전공책 나눔', category: 'book', place: '세종대', lat: 37.55026, lng: 127.07314, reward: 0,
-      date: '2026-11-21', deadline: '17:00', detail: '', requester: 'seed_B', requesterInfo: iB,
-      status: 'done', runner: 'seed_C', runnerInfo: iC, ratings: { seed_B: { rating: 5, text: '물건 상태가 설명 그대로였어요.', raterName: '이준서' } } },
-    { id: 104, kind: 'errand', title: '택배 수령', category: 'parcel', place: '건국대', lat: 37.54251, lng: 127.07305, reward: 2500,
-      date: '2026-11-24', deadline: '20:00', detail: '', requester: 'seed_C', requesterInfo: iC,
-      status: 'done', runner: 'seed_D', runnerInfo: iD, ratings: { seed_C: { rating: 4, text: '좋았습니다.', raterName: '박서연' } } },
-    { id: 105, kind: 'meal', title: '학식 동행', category: 'cafeteria', place: '세종대', lat: 37.55026, lng: 127.07314, reward: 0,
-      date: '2026-11-25', deadline: '12:00', detail: '', requester: 'seed_D', requesterInfo: iD,
-      status: 'done', runner: 'seed_C', runnerInfo: iC, ratings: { seed_D: { rating: 5, text: '연락이 빨라요.', raterName: '최민재' } } }
+      place: '세종대 대양AI센터 3층 라운지 앞', lat: 37.55112, lng: 127.07578, reward: 2000, date: '2026-12-08', deadline: '18:30',
+      detail: '신라면 작은 컵 1개, 참치마요 1개 부탁드려요. 수락하시면 1:1 채팅으로 위치 말씀드릴게요.',
+      immediate: true,
+      requester: 'sejong_25010793', requesterInfo: iM1, status: 'open', runner: null, runnerInfo: null, ratings: {},
+      escrow: { status: 'held', amount: 2000, heldAt: 1764800000000 } },
+    { id: 2, kind: 'errand', title: '전공 발표자료 20쪽 흑백 양면 출력 부탁드려요', category: 'print',
+      place: '세종대 학생회관 복사실 → 광개토관 405호', lat: 37.55024, lng: 127.07323, reward: 1500, date: '2026-12-08', deadline: '13:50',
+      detail: '파일은 수락 후 채팅으로 바로 보내드릴게요. 2시 수업 전에 받아야 해요.',
+      immediate: true,
+      requester: 'sejong_26010393', requesterInfo: iM2, status: 'open', runner: null, runnerInfo: null, ratings: {},
+      escrow: { status: 'held', amount: 1500, heldAt: 1764800000000 } },
+    { id: 3, kind: 'errand', title: '기숙사 무인택배함에서 상자 하나만 가져다 주세요', category: 'parcel',
+      place: '세종대 행복기숙사 1층 → 학술정보원 로비', lat: 37.55188, lng: 127.07384, reward: 2500, date: '2026-12-09', deadline: '20:30',
+      detail: '신발 상자 크기예요. 보관함 번호와 비밀번호는 수락 후 1:1 채팅으로 알려드릴게요.',
+      immediate: false,
+      requester: 'sejong_26010921', requesterInfo: iM3, status: 'open', runner: null, runnerInfo: null, ratings: {},
+      escrow: { status: 'held', amount: 2500, heldAt: 1764800000000 } },
+
+    // 식사동행 (조원 3명 각 1건)
+    { id: 4, kind: 'meal', title: '학생회관 지하 학식 같이 드실 분 구해요', category: 'cafeteria',
+      place: '세종대 학생회관 지하 1층 식당 앞', lat: 37.54942, lng: 127.07512, reward: 0, date: '2026-12-08', deadline: '12:10',
+      detail: '혼밥이 지겨워서 올려요. 각자 계산하고 편하게 30분 정도 같이 먹어요.',
+      immediate: false,
+      requester: 'sejong_25010793', requesterInfo: iM1, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
+    { id: 5, kind: 'meal', title: '건대입구 마라탕 2인 세트 같이 나눠 먹어요', category: 'restaurant',
+      place: '건대입구역 2번 출구 앞', lat: 37.54039, lng: 127.06923, reward: 0, date: '2026-12-09', deadline: '18:00',
+      detail: '2인 세트가 훨씬 가성비 좋아서요. 맵기는 2단계로 생각 중이에요.',
+      immediate: false,
+      requester: 'sejong_26010393', requesterInfo: iM2, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
+    { id: 6, kind: 'meal', title: '어린이대공원역 근처 카페에서 카공·음료 같이 해요', category: 'cafe',
+      place: '어린이대공원역 6번 출구 앞', lat: 37.54842, lng: 127.07462, reward: 0, date: '2026-12-09', deadline: '15:30',
+      detail: '시험기간 혼자 공부하기 심심해서 올려요. 2시간 정도 각자 할 일 해요.',
+      immediate: false,
+      requester: 'sejong_26010921', requesterInfo: iM3, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
+
+    // 물건 나눔 (조원 3명 각 1건)
+    { id: 7, kind: 'share', title: '한 학기 쓴 교양·전공 서적 3권 무료 나눔해요', category: 'book',
+      place: '세종대 학술정보원 1층 로비', lat: 37.55158, lng: 127.07442, reward: 0, date: '2026-12-10', deadline: '19:00',
+      detail: '필기가 거의 없는 깨끗한 상태예요. 한 번에 가져가실 분 우선으로 드릴게요.',
+      immediate: false,
+      requester: 'sejong_25010793', requesterInfo: iM1, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
+    { id: 8, kind: 'share', title: '자취방 정리하면서 남은 새 수건 4장, 미니 선풍기 나눔', category: 'household',
+      place: '어린이대공원역 4번 출구 앞', lat: 37.54755, lng: 127.07432, reward: 0, date: '2026-12-10', deadline: '20:00',
+      detail: '수건은 미사용 새 제품이고 선풍기도 정상 작동해요. 방 빼기 전에 정리합니다.',
+      immediate: false,
+      requester: 'sejong_26010393', requesterInfo: iM2, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
+    { id: 9, kind: 'share', title: '안 쓰는 4구 멀티탭·독서대 필요하신 분 가져가세요', category: 'household',
+      place: '건국대 후문 앞', lat: 37.54476, lng: 127.07615, reward: 0, date: '2026-12-10', deadline: '19:30',
+      detail: '자취방에 여분이 남아서 나눔해요. 상태 깨끗합니다.',
+      immediate: false,
+      requester: 'sejong_26010921', requesterInfo: iM3, status: 'open', runner: null, runnerInfo: null, ratings: {}, escrow: null },
+
+    // 완료된 거래 기록 — 조원 3명의 초기 신뢰도(매너온도 38.5°C · ★ 5.0 · 최근 후기) 표시용
+    { id: 101, kind: 'errand', title: '편의점 음료 심부름', category: 'delivery', place: '세종대 학생회관', lat: 37.54942, lng: 127.07512, reward: 2000,
+      date: '2026-12-01', deadline: '18:00', detail: '', requester: 'sejong_25010793', requesterInfo: iM1,
+      status: 'done', runner: 'sejong_26010393', runnerInfo: iM2,
+      ratings: {
+        sejong_25010793: { rating: 5, text: '시간 약속을 정확히 지켜주셔서 감사했어요.', raterName: '조원 0793' },
+        sejong_26010393: { rating: 5, text: '응답이 빠르고 친절하셨어요.', raterName: '조원 0393' }
+      },
+      escrow: { status: 'released', amount: 2000, heldAt: 1764576000000, releasedAt: 1764579600000 } },
+    { id: 102, kind: 'errand', title: '과제 흑백 출력 대행', category: 'print', place: '세종대 광개토관', lat: 37.55024, lng: 127.07323, reward: 1500,
+      date: '2026-12-02', deadline: '15:00', detail: '', requester: 'sejong_26010393', requesterInfo: iM2,
+      status: 'done', runner: 'sejong_26010921', runnerInfo: iM3,
+      ratings: {
+        sejong_26010393: { rating: 5, text: '꼼꼼하게 챙겨서 빠르게 전달해 주셨어요.', raterName: '조원 0393' },
+        sejong_26010921: { rating: 5, text: '정산도 바로 해주시고 매너 좋으세요.', raterName: '조원 0921' }
+      },
+      escrow: { status: 'released', amount: 1500, heldAt: 1764662400000, releasedAt: 1764666000000 } },
+    { id: 103, kind: 'share', title: '전공 서적 무료 나눔', category: 'book', place: '세종대 학술정보원', lat: 37.55158, lng: 127.07442, reward: 0,
+      date: '2026-12-03', deadline: '17:00', detail: '', requester: 'sejong_26010921', requesterInfo: iM3,
+      status: 'done', runner: 'sejong_25010793', runnerInfo: iM1,
+      ratings: {
+        sejong_26010921: { rating: 5, text: '약속 시간에 맞춰 잘 받아가셨어요.', raterName: '조원 0921' },
+        sejong_25010793: { rating: 5, text: '책 상태가 설명 그대로 깨끗했어요!', raterName: '조원 0793' }
+      },
+      escrow: null }
   ];
 
   function own(obj, key) { return typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key); }
@@ -360,6 +440,58 @@ main > * { flex-shrink: 0; }
     if (v === '' || v == null) return null;
     var n = Number(v);
     return isFinite(n) ? n : null;
+  }
+
+  function normalizeWallet(w) {
+    if (!w || typeof w !== 'object') return { balance: INITIAL_POINTS, logs: [] };
+    var bal = toNum(w.balance);
+    var logs = Array.isArray(w.logs) ? w.logs.slice() : (w.logs && typeof w.logs === 'object' ? Object.values(w.logs) : []);
+    logs.sort(function (a, b) { return (b && b.at ? b.at : 0) - (a && a.at ? a.at : 0); });
+    return {
+      balance: bal === null ? INITIAL_POINTS : Math.max(0, Math.round(bal)),
+      logs: logs.slice(0, MAX_WALLET_LOGS)
+    };
+  }
+
+  function pushLog(wallet, entry) {
+    wallet.logs = Array.isArray(wallet.logs) ? wallet.logs : [];
+    wallet.logs.unshift(entry);
+    if (wallet.logs.length > MAX_WALLET_LOGS) wallet.logs = wallet.logs.slice(0, MAX_WALLET_LOGS);
+  }
+
+  // 지갑 조회 (없으면 기본 50,000P 지갑 생성)
+  function getWallet(state, uid) {
+    state.wallets = state.wallets || {};
+    if (!uid) return { balance: INITIAL_POINTS, logs: [] };
+    if (!state.wallets[uid]) {
+      state.wallets[uid] = { balance: INITIAL_POINTS, logs: [] };
+    } else {
+      state.wallets[uid] = normalizeWallet(state.wallets[uid]);
+    }
+    return state.wallets[uid];
+  }
+
+  // 현재 내가 작성한 글 중 에스크로에 보관 중인 총액 계산
+  function heldTotal(state, uid) {
+    if (!uid) return 0;
+    var sum = 0;
+    (state.posts || []).forEach(function (p) {
+      if (p.requester === uid && p.escrow && p.escrow.status === 'held' && p.escrow.amount > 0) {
+        sum += Number(p.escrow.amount) || 0;
+      }
+    });
+    return sum;
+  }
+
+  // 부스 시연용 가상 포인트 데모 충전
+  function chargeDemoPoints(state, amount) {
+    if (!state.user) return NEED_LOGIN;
+    var add = parseInt(amount, 10);
+    if (!(add > 0 && add <= 1000000)) return { ok: false, error: '충전 금액이 올바르지 않아요.' };
+    var w = getWallet(state, state.user.id);
+    w.balance += add;
+    pushLog(w, { type: 'charge', amount: add, title: '데모 포인트 충전', at: Date.now() });
+    return { ok: true, wallet: w, amount: add };
   }
 
   // 하버사인(Haversine) 공식으로 두 위·경도 사이의 직선거리를 미터(m) 단위로 계산
@@ -384,9 +516,9 @@ main > * { flex-shrink: 0; }
 
   function createState(seed) {
     var posts = (seed || SEED).map(function (e) {
-      return Object.assign({ status: 'open', runner: null, runnerInfo: null, ratings: {}, lat: null, lng: null }, e);
+      return Object.assign({ status: 'open', runner: null, runnerInfo: null, ratings: {}, lat: null, lng: null, escrow: null }, e);
     });
-    return { user: null, posts: posts, accounts: {} };
+    return { user: null, posts: posts, accounts: {}, wallets: {} };
   }
 
   // 이메일 도메인이 어느 학교인지 (아니면 null)
@@ -417,7 +549,7 @@ main > * { flex-shrink: 0; }
     state.user = { id: acc.id, name: acc.nickname, school: acc.school, email: acc.email, verified: true, gender: acc.gender };
   }
 
-  // 회원가입 완료: 닉네임·비밀번호 설정 + 이메일 인증 확인 후 계정 생성 & 자동 로그인
+  // 회원가입 완료: 닉네임·비밀번호 설정 + 이메일 인증 확인 후 계정 생성 & 50,000P 지갑 지급
   function register(state, input) {
     input = input || {};
     var pre = requestCode(state, input);
@@ -436,8 +568,14 @@ main > * { flex-shrink: 0; }
     var email = text(input.email).toLowerCase();
     var acc = { id: input.school + '_' + sid, email: email, nickname: nick, school: SCHOOLS[input.school], password: pw, verified: true, gender: input.gender };
     state.accounts[email] = acc;
+    state.wallets = state.wallets || {};
+    var w = {
+      balance: INITIAL_POINTS,
+      logs: [{ type: 'init', amount: INITIAL_POINTS, title: '가입 축하 데모 포인트 지급', at: Date.now() }]
+    };
+    state.wallets[acc.id] = w;
     setLoggedIn(state, acc);
-    return { ok: true, account: acc };
+    return { ok: true, account: acc, wallet: w };
   }
 
   // 로그인: 학교 이메일 + 비밀번호
@@ -448,29 +586,40 @@ main > * { flex-shrink: 0; }
     var acc = state.accounts[email];
     if (!acc || acc.password !== pw) return { ok: false, error: '이메일 또는 비밀번호가 맞지 않아요.' };
     setLoggedIn(state, acc);
+    getWallet(state, acc.id);
     return { ok: true };
   }
 
   function logout(state) { state.user = null; }
 
-  // 내가 올린 글 삭제 (작성자만)
+  // 내가 올린 글 삭제 (작성자만, 대기 중인 심부름의 에스크로 포인트 자동 환불)
   function deletePost(state, id) {
     if (!state.user) return NEED_LOGIN;
     var e = find(state, id);
     if (!e) return { ok: false, error: '글을 찾을 수 없어요.' };
     if (e.requester !== state.user.id) return { ok: false, error: '내가 올린 글만 삭제할 수 있어요.' };
     if (e.status !== 'open') return { ok: false, error: '진행 중이거나 완료된 글은 삭제할 수 없어요. 거래 기록으로 남아요.' };
+    var refunded = 0;
+    var wallet = null;
+    if (e.escrow && e.escrow.status === 'held' && e.escrow.amount > 0) {
+      refunded = Number(e.escrow.amount) || 0;
+      wallet = getWallet(state, state.user.id);
+      wallet.balance += refunded;
+      pushLog(wallet, { type: 'refund', amount: refunded, title: '글 삭제 환불 · ' + e.title, at: Date.now() });
+    }
     state.posts = state.posts.filter(function (p) { return p.id !== id; });
-    return { ok: true, id: id };
+    return { ok: true, id: id, refunded: refunded, wallet: wallet };
   }
 
-  // 회원 탈퇴: 계정 삭제 후 로그아웃
+  // 회원 탈퇴: 계정·지갑 삭제 후 로그아웃
   function deleteAccount(state) {
     if (!state.user) return { ok: false, error: '로그인 상태가 아니에요.' };
     var email = state.user.email || '';
+    var uid = state.user.id || '';
     if (email && state.accounts[email]) delete state.accounts[email];
+    if (uid && state.wallets && state.wallets[uid]) delete state.wallets[uid];
     state.user = null;
-    return { ok: true, email: email };
+    return { ok: true, email: email, uid: uid };
   }
 
   // 완료된 거래에 상대방 별점·후기를 남긴다 (한 사람당 한 번)
@@ -526,6 +675,7 @@ main > * { flex-shrink: 0; }
 
   var NEED_LOGIN = { ok: false, error: '학교 학번으로 로그인한 뒤에 이용할 수 있어요.' };
 
+  // 글 등록: 유료 심부름은 등록 시 작성자 포인트에서 수고비를 차감해 에스크로에 안전 예치
   function addPost(state, input) {
     if (!state.user) return NEED_LOGIN;
     input = input || {};
@@ -538,6 +688,19 @@ main > * { flex-shrink: 0; }
     if (kind.reward && !/^\d{1,7}$/.test(rewardText)) {
       return { ok: false, error: '수고비는 0원 이상의 숫자로 적어 주세요.' };
     }
+    var rewardNum = kind.reward ? parseInt(rewardText, 10) : 0;
+    var escrow = null;
+    var wallet = null;
+    if (kind.reward && rewardNum > 0) {
+      wallet = getWallet(state, state.user.id);
+      if (wallet.balance < rewardNum) {
+        return { ok: false, error: '보유 포인트가 부족해요. 내 활동에서 데모 포인트를 충전해 주세요.' };
+      }
+      wallet.balance -= rewardNum;
+      var now = Date.now();
+      escrow = { status: 'held', amount: rewardNum, heldAt: now };
+      pushLog(wallet, { type: 'hold', amount: -rewardNum, title: '에스크로 예치 · ' + title, at: now });
+    }
     var lat = toNum(input.lat);
     var lng = toNum(input.lng);
     var postId = Date.now() * 100 + Math.floor(Math.random() * 100);
@@ -549,7 +712,7 @@ main > * { flex-shrink: 0; }
       place: place,
       lat: lat,
       lng: lng,
-      reward: kind.reward ? parseInt(rewardText, 10) : 0,
+      reward: rewardNum,
       date: text(input.date),
       deadline: text(input.deadline),
       detail: text(input.detail),
@@ -559,10 +722,11 @@ main > * { flex-shrink: 0; }
       requesterInfo: { name: state.user.name, school: state.user.school, verified: true, gender: state.user.gender },
       runner: null,
       runnerInfo: null,
-      ratings: {}
+      ratings: {},
+      escrow: escrow
     };
     state.posts.push(post);
-    return { ok: true, post: post };
+    return { ok: true, post: post, wallet: wallet };
   }
 
   function acceptPost(state, id) {
@@ -577,6 +741,7 @@ main > * { flex-shrink: 0; }
     return { ok: true, post: e };
   }
 
+  // 거래 완료: 에스크로에 예치된 수고비를 수수료 0원으로 도우미 지갑에 자동 정산
   function completePost(state, id) {
     if (!state.user) return NEED_LOGIN;
     var e = find(state, id);
@@ -584,7 +749,17 @@ main > * { flex-shrink: 0; }
     if (e.requester !== state.user.id) return { ok: false, error: '완료 처리는 글을 올린 사람만 할 수 있어요.' };
     if (e.status !== 'in_progress') return { ok: false, error: '상대가 정해진 글만 완료할 수 있어요.' };
     e.status = 'done';
-    return { ok: true, post: e };
+    var releasedAmount = 0;
+    var runnerWallet = null;
+    if (e.escrow && e.escrow.status === 'held' && e.escrow.amount > 0 && e.runner) {
+      releasedAmount = Number(e.escrow.amount) || 0;
+      var now = Date.now();
+      e.escrow = Object.assign({}, e.escrow, { status: 'released', releasedAt: now });
+      runnerWallet = getWallet(state, e.runner);
+      runnerWallet.balance += releasedAmount;
+      pushLog(runnerWallet, { type: 'release', amount: releasedAmount, title: '심부름 정산 입금 · ' + e.title, at: now });
+    }
+    return { ok: true, post: e, releasedAmount: releasedAmount, runnerWallet: runnerWallet };
   }
 
   function byNewest(a, b) { return b.id - a.id; }
@@ -605,8 +780,9 @@ main > * { flex-shrink: 0; }
   }
 
   var api = {
-    ADMIN_IDS: ADMIN_IDS, KINDS: KINDS, SCHOOLS: SCHOOLS, SCHOOL_COORDS: SCHOOL_COORDS,
+    ADMIN_IDS: ADMIN_IDS, INITIAL_POINTS: INITIAL_POINTS, KINDS: KINDS, SCHOOLS: SCHOOLS, SCHOOL_COORDS: SCHOOL_COORDS,
     SCHOOL_DOMAINS: SCHOOL_DOMAINS, GENDERS: GENDERS, DEMO_CODE: DEMO_CODE, SEED: SEED,
+    normalizeWallet: normalizeWallet, getWallet: getWallet, heldTotal: heldTotal, chargeDemoPoints: chargeDemoPoints,
     calcDistance: calcDistance, formatDistance: formatDistance,
     createState: createState, emailSchool: emailSchool, requestCode: requestCode, register: register,
     login: login, logout: logout, deletePost: deletePost, deleteAccount: deleteAccount, isAdmin: isAdmin, ratePost: ratePost, trustOf: trustOf,
@@ -642,10 +818,10 @@ main > * { flex-shrink: 0; }
       titleLabel: '무엇을 부탁하나요', titlePh: '예: 학생회관에서 아메리카노 한 잔',
       placeLabel: '장소', placePh: '예: 학생회관 1층 → 인문관 204호',
       timeLabel: '언제까지', timeSuffix: '까지', detailPh: '물건값 정산 방법, 받을 위치 등',
-      submit: '안전매칭 요청하기', hint: '수고비 결제는 준비 중이에요. 지금은 만나서 직접 정산하는 것으로 가정해요.',
+      submit: '안전결제 예치 후 요청하기', hint: '등록 시 보유 가상 포인트에서 수고비가 안전 예치되며, 완료 확인 후 도우미에게 전액(수수료 0원) 자동 정산돼요.',
       accept: '이 심부름 수락하기', complete: '받았어요, 완료 처리하기',
-      accepted: '수락했어요. 이제 1:1 채팅으로 대화할 수 있어요.', completed: '완료 처리했어요. 수고비를 정산해 주세요.',
-      waiting: '수락할 사람을 기다리는 중이에요.', running: '심부름을 전달하면 부탁한 사람이 완료를 확인해요.',
+      accepted: '수락했어요. 이제 1:1 채팅으로 대화할 수 있어요.', completed: '완료 처리했어요. 예치된 수고비가 도우미에게 자동 정산됐어요.',
+      waiting: '수락할 사람을 기다리는 중이에요.', running: '심부름을 전달하면 부탁한 사람이 완료를 확인하고 수고비가 자동 정산돼요.',
       poster: '부탁한 사람', taker: '해주는 사람', badge: ''
     },
     meal: {
@@ -708,7 +884,7 @@ main > * { flex-shrink: 0; }
   function blankSignup() { view.signupDraft = { school: '', studentId: '', email: '', code: '', codeSent: false, verified: false, gender: '', nickname: '', password: '', password2: '' }; }
   function resetRating() { view.ratingStar = 0; view.ratingText = ''; }
 
-  // 로그인 정보만 기기별 localStorage에 저장 (게시글·채팅은 Firebase로 실시간 동기화)
+  // 로그인 정보만 기기별 localStorage에 저장 (게시글·채팅·지갑은 Firebase로 실시간 동기화)
   function loadUser() {
     try {
       var raw = localStorage.getItem(USER_KEY);
@@ -727,6 +903,23 @@ main > * { flex-shrink: 0; }
 
   var $ = function (id) { return document.getElementById(id); };
   var won = function (n) { return Number(n).toLocaleString('ko-KR') + '원'; };
+  var pts = function (n) { return Number(n || 0).toLocaleString('ko-KR') + 'P'; };
+  function findAccountById(uid) {
+    if (!uid || !state.accounts) return null;
+    var keys = Object.keys(state.accounts);
+    for (var i = 0; i < keys.length; i++) {
+      var a = state.accounts[keys[i]];
+      if (a && a.id === uid) return a;
+    }
+    return null;
+  }
+  function resolveInfo(uid, fallbackInfo) {
+    var acc = findAccountById(uid);
+    if (acc) {
+      return { name: acc.nickname, school: acc.school, verified: true, gender: acc.gender };
+    }
+    return fallbackInfo || null;
+  }
   function who(info) {
     return info ? escapeHtml(info.name) + ' · ' + escapeHtml(info.school) : '알 수 없음';
   }
@@ -760,12 +953,34 @@ main > * { flex-shrink: 0; }
     return L.KINDS[e.kind].reward ? '<span class="reward">' + won(e.reward) + '</span>'
       : '<span class="reward free">' + T[e.kind].badge + '</span>';
   }
+  function escrowChipHtml(e) {
+    if (!e || !e.escrow || !(e.escrow.amount > 0)) return '';
+    if (e.escrow.status === 'held') return '<span class="escrow-chip">🔒 안전예치</span>';
+    if (e.escrow.status === 'released') return '<span class="escrow-chip done">✅ 정산완료</span>';
+    return '';
+  }
   function formatTime(ts) {
     if (!ts) return '';
     var d = new Date(ts);
     var h = String(d.getHours()).padStart(2, '0');
     var m = String(d.getMinutes()).padStart(2, '0');
     return h + ':' + m;
+  }
+  function formatDateTime(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    var mo = String(d.getMonth() + 1).padStart(2, '0');
+    var da = String(d.getDate()).padStart(2, '0');
+    return mo + '/' + da + ' ' + formatTime(ts);
+  }
+
+  function updateHeaderBalance() {
+    if (!state.user) return;
+    var w = L.getWallet(state, state.user.id);
+    var ptEl = $('user-pts');
+    if (ptEl) ptEl.textContent = pts(w.balance);
+    var bh = $('my-balance-hint');
+    if (bh) bh.innerHTML = '내 사용 가능 포인트: <b>' + pts(w.balance) + '</b> (등록 시 안전결제로 자동 예치)';
   }
 
   function toast(msg) {
@@ -864,8 +1079,8 @@ main > * { flex-shrink: 0; }
       '<span class="status status-' + e.status + '">' + k.status[e.status] + '</span></span>' +
       '<span class="card-title">' + escapeHtml(e.title) + '</span>' +
       '<span class="card-place-row"><span class="card-place">' + escapeHtml(e.place) + '</span>' + distBadgeHtml(e) + '</span>' +
-      '<span class="card-trust">' + trustChip(e.requester) + genderChip(e.requesterInfo) + '</span>' +
-      '<span class="card-bottom"><span>' + badge(e) + (e.immediate ? ' <span class="now-tag">바로 출근 원해요</span>' : '') + '</span><span class="deadline">' + when(e) + '</span></span>' +
+      '<span class="card-trust">' + trustChip(e.requester) + genderChip(resolveInfo(e.requester, e.requesterInfo)) + '</span>' +
+      '<span class="card-bottom"><span class="card-badges">' + badge(e) + escrowChipHtml(e) + (e.immediate ? '<span class="now-tag">바로 출근 원해요</span>' : '') + '</span><span class="deadline">' + when(e) + '</span></span>' +
       '</button></li>';
   }
 
@@ -913,7 +1128,7 @@ main > * { flex-shrink: 0; }
     return '<div class="login">' +
       '<p class="eyebrow">세종대 · 건국대 학생 전용</p>' +
       '<h1>회원가입</h1>' +
-      '<p class="hint">학교 이메일 인증을 마쳐야 가입돼요. 같은 학교 학생인지 이메일로 확인해요.</p>' +
+      '<p class="hint">학교 이메일 인증을 마쳐야 가입돼요. 가입 시 안전결제 체험용 50,000P가 지급돼요.</p>' +
       '<form id="signup-form" novalidate>' +
       (view.error ? '<p class="form-error" role="alert">' + escapeHtml(view.error) + '</p>' : '') +
       '<label for="s-school">소속 대학교</label>' +
@@ -978,7 +1193,7 @@ main > * { flex-shrink: 0; }
       locBar = '<div class="loc-bar"><span>' + locText + '</span>' +
         '<button type="button" class="loc-btn" data-refreshloc>내 위치 갱신</button></div>';
     }
-    return '<div class="banner">🔒&nbsp;<span><b>세종대·건국대 학생만</b> 학교 이메일 인증 후 이용해요. 거래가 끝나면 서로 별점을 남겨 신뢰도가 쌓여요.</span></div>' +
+    return '<div class="banner">🔒&nbsp;<span><b>세종대·건국대 학생만</b> 학교 이메일 인증 후 이용해요. 심부름 수고비는 에스크로에 안전 예치된 뒤 완료 시 전액 정산돼요.</span></div>' +
       kindSeg() +
       '<h1>' + T[view.kind].homeTitle + ' <span class="count">' + list.length + '</span></h1>' +
       sortBar + locBar +
@@ -1001,6 +1216,7 @@ main > * { flex-shrink: 0; }
     var mapStatusText = hasCoord
       ? '✓ 위치 좌표 지정됨 (' + Number(d.lat).toFixed(4) + ', ' + Number(d.lng).toFixed(4) + ')'
       : '지도 검색 또는 지도 클릭으로 위치를 지정하세요.';
+    var myWallet = L.getWallet(state, state.user.id);
     var dateTime = '<div class="row">' +
       '<div><label for="f-date">날짜</label><input id="f-date" name="date" type="date" value="' + escapeHtml(d.date) + '"></div>' +
       '<div><label for="f-deadline">' + t.timeLabel + '</label><input id="f-deadline" name="deadline" type="time" value="' + escapeHtml(d.deadline) + '"></div>' +
@@ -1027,8 +1243,9 @@ main > * { flex-shrink: 0; }
       '<span class="map-status' + (hasCoord ? ' picked' : '') + '" id="map-status">' + mapStatusText + '</span>' +
       '</div>' +
       '</div>' +
-      (k.reward ? '<label for="f-reward">수고비 (원)</label><input id="f-reward" name="reward" inputmode="numeric" placeholder="2000" value="' + escapeHtml(d.reward) + '">' +
-        '<p class="price-hint" id="price-hint">적정가격은 <b>' + (PRICE_HINTS[current] || PRICE_HINTS.etc) + '</b> 정도예요.</p>' : '') +
+      (k.reward ? '<label for="f-reward">수고비 (원 / 1원 = 1P)</label><input id="f-reward" name="reward" inputmode="numeric" placeholder="2000" value="' + escapeHtml(d.reward) + '">' +
+        '<p class="price-hint" id="price-hint">적정가격은 <b>' + (PRICE_HINTS[current] || PRICE_HINTS.etc) + '</b> 정도예요.</p>' +
+        '<p class="balance-hint" id="my-balance-hint">내 사용 가능 포인트: <b>' + pts(myWallet.balance) + '</b> (등록 시 안전결제로 자동 예치)</p>' : '') +
       dateTime +
       '<label for="f-detail">자세한 내용 <span class="opt">선택</span></label>' +
       '<textarea id="f-detail" name="detail" rows="3" maxlength="300" placeholder="' + t.detailPh + '">' + escapeHtml(d.detail) + '</textarea>' +
@@ -1204,6 +1421,29 @@ main > * { flex-shrink: 0; }
     }
   }
 
+  function detailEscrowNoteHtml(e) {
+    if (!L.KINDS[e.kind].reward) return '';
+    if (e.escrow && e.escrow.amount > 0) {
+      var amtStr = pts(e.escrow.amount);
+      if (e.escrow.status === 'released' || e.status === 'done') {
+        return '<div class="cost-note escrow-done">✅&nbsp;<span>수고비 <b>' + amtStr + '</b> 도우미에게 전액 정산 완료 (플랫폼 수수료 0원)</span></div>';
+      }
+      if (e.status === 'in_progress') {
+        return '<div class="cost-note escrow-held">🔒&nbsp;<span>수고비 <b>' + amtStr + '</b> 안전 보관 중 · 완료 확인 시 도우미에게 전액 자동 정산 (수수료 0원)</span></div>';
+      }
+      return '<div class="cost-note escrow-held">🔒&nbsp;<span>수고비 <b>' + amtStr + '</b> 에스크로 안전 예치 완료 (플랫폼 수수료 0원)</span></div>';
+    }
+    return '<div class="cost-note">💡&nbsp;<span>플랫폼 수수료 0원 · 수고비는 전액 도우미에게 전달돼요.</span></div>';
+  }
+
+  function chatEscrowBadgeHtml(e) {
+    if (!e || !e.escrow || !(e.escrow.amount > 0)) return '';
+    if (e.escrow.status === 'released' || e.status === 'done') {
+      return '<div class="chat-escrow done" id="chat-escrow">✅ 수고비 ' + pts(e.escrow.amount) + ' 정산 완료 (수수료 0원)</div>';
+    }
+    return '<div class="chat-escrow" id="chat-escrow">🔒 수고비 ' + pts(e.escrow.amount) + ' 안전 보관 중 (수수료 0원)</div>';
+  }
+
   function renderDetail() {
     var e = L.find(state, view.id);
     var back = '<button class="back" type="button" data-go="' + view.back + '">← 뒤로</button>';
@@ -1211,10 +1451,13 @@ main > * { flex-shrink: 0; }
     var k = L.KINDS[e.kind], t = T[e.kind];
     var uid = state.user ? state.user.id : '';
     var mine = e.requester === uid, running = e.runner === uid;
+    var completeLabel = (e.escrow && e.escrow.status === 'held' && e.escrow.amount > 0)
+      ? '받았어요, 완료 및 ' + pts(e.escrow.amount) + ' 정산하기'
+      : t.complete;
     var action;
     if (e.status === 'open' && !mine) action = '<button class="primary" type="button" data-accept="' + e.id + '">' + t.accept + '</button>';
     else if (e.status === 'open') action = '<p class="note">' + t.waiting + '</p>';
-    else if (e.status === 'in_progress' && mine) action = '<button class="primary" type="button" data-complete="' + e.id + '">' + t.complete + '</button>';
+    else if (e.status === 'in_progress' && mine) action = '<button class="primary" type="button" data-complete="' + e.id + '">' + completeLabel + '</button>';
     else if (e.status === 'in_progress' && running) action = '<p class="note">' + t.running + '</p>';
     else if (e.status === 'in_progress') action = '<p class="note">이미 다른 사람과 진행 중이에요.</p>';
     else action = '<p class="note done">' + k.status.done + '</p>';
@@ -1251,20 +1494,20 @@ main > * { flex-shrink: 0; }
       '<ol class="steps">' + steps.map(function (s, i) {
         return '<li class="' + (i < at ? 'past' : i === at ? 'now' : '') + '">' + k.status[s] + '</li>';
       }).join('') + '</ol>' +
-      trustCard(e.requesterInfo, e.requester, t.poster, mine) +
-      (e.runner ? trustCard(e.runnerInfo, e.runner, t.taker, running) : '') +
+      trustCard(resolveInfo(e.requester, e.requesterInfo), e.requester, t.poster, mine) +
+      (e.runner ? trustCard(resolveInfo(e.runner, e.runnerInfo), e.runner, t.taker, running) : '') +
       '<dl>' + (k.reward ? '<dt>수고비</dt><dd>' + badge(e) + '</dd>' : '<dt>비용</dt><dd>' + badge(e) + '</dd>') +
       (e.immediate ? '<dt>출근</dt><dd><span class="now-tag">바로 출근 원해요</span></dd>' : '') +
       '<dt>' + t.placeLabel + '</dt><dd>' + escapeHtml(e.place) + (distHtml ? ' ' + distHtml : '') + '</dd>' +
       '<dt>일시</dt><dd>' + escapeHtml(dtstr(e)) + '</dd>' +
       '</dl>' +
       (e.detail ? '<p class="detail-text">' + escapeHtml(e.detail) + '</p>' : '') +
-      (k.reward ? '<div class="cost-note">💡&nbsp;<span>플랫폼 수수료 0원 · 수고비는 전액 도우미에게 전달돼요.</span></div>' : '') +
+      detailEscrowNoteHtml(e) +
       action +
       rateBlock +
       chatBtn +
       '<button class="ghost" type="button" data-report="' + e.id + '">🚨 신고하기</button>' +
-      (mine && e.status === 'open' ? '<button class="danger-btn" type="button" data-delete="' + e.id + '">글 삭제</button>' : '') +
+      (mine && e.status === 'open' ? '<button class="danger-btn" type="button" data-delete="' + e.id + '">글 삭제' + (e.escrow && e.escrow.status === 'held' && e.escrow.amount > 0 ? ' (예치금 환불)' : '') + '</button>' : '') +
       '</article>';
   }
 
@@ -1299,7 +1542,8 @@ main > * { flex-shrink: 0; }
     }
     var k = L.KINDS[e.kind];
     var uid = state.user.id;
-    var peerInfo = e.requester === uid ? e.runnerInfo : e.requesterInfo;
+    var peerId = e.requester === uid ? e.runner : e.requester;
+    var peerInfo = resolveInfo(peerId, e.requester === uid ? e.runnerInfo : e.requesterInfo);
     return back +
       '<div class="chat-head">' +
       '<div class="chat-head-top">' +
@@ -1307,6 +1551,7 @@ main > * { flex-shrink: 0; }
       '<span class="status status-' + e.status + '" id="chat-status">' + k.status[e.status] + '</span>' +
       '</div>' +
       '<div class="chat-head-peer">대화 상대: ' + who(peerInfo) + '</div>' +
+      chatEscrowBadgeHtml(e) +
       '</div>' +
       '<div class="chat-messages" id="chat-messages">' + renderChatMessagesHtml(chatMessages) + '</div>' +
       '<form class="chat-form" id="chat-form" autocomplete="off">' +
@@ -1336,6 +1581,39 @@ main > * { flex-shrink: 0; }
     }
   }
 
+  function renderWalletCard() {
+    var uid = state.user.id;
+    var w = L.getWallet(state, uid);
+    var held = L.heldTotal(state, uid);
+    var logs = (w.logs || []).slice(0, 5);
+    var logHtml = logs.length
+      ? '<ul class="wallet-logs">' + logs.map(function (lg) {
+          var amt = Number(lg.amount) || 0;
+          var isPlus = amt >= 0;
+          return '<li class="wallet-log">' +
+            '<div class="wallet-log-main">' +
+            '<span class="wallet-log-title">' + escapeHtml(lg.title || '포인트 변동') + '</span>' +
+            '<span class="wallet-log-meta">' + formatDateTime(lg.at) + '</span>' +
+            '</div>' +
+            '<span class="wallet-amt ' + (isPlus ? 'plus' : 'minus') + '">' + (isPlus ? '+' : '-') + pts(Math.abs(amt)) + '</span>' +
+            '</li>';
+        }).join('') + '</ul>'
+      : '<p class="wallet-empty">아직 포인트 변동 내역이 없어요.</p>';
+
+    return '<section class="wallet-card" aria-label="가상 포인트 지갑">' +
+      '<div class="wallet-head"><b>💳 내 가상 지갑</b><span class="demo-pill">에스크로 시뮬레이션</span></div>' +
+      '<div class="wallet-grid">' +
+      '<div class="wallet-stat avail"><small>사용 가능 포인트</small><strong>' + pts(w.balance) + '</strong></div>' +
+      '<div class="wallet-stat held"><small>에스크로 보관 중</small><strong>' + pts(held) + '</strong></div>' +
+      '</div>' +
+      '<div class="wallet-actions">' +
+      '<p class="wallet-note">프로토타입 가상 포인트(데모) · 실제 금전 거래 없음</p>' +
+      '<button type="button" class="wallet-charge" data-charge="10000">+10,000P 데모 충전</button>' +
+      '</div>' +
+      logHtml +
+      '</section>';
+  }
+
   function renderMine() {
     var m = L.myPosts(state);
     var list = view.mineTab === 'posted' ? m.posted : m.accepted;
@@ -1347,7 +1625,7 @@ main > * { flex-shrink: 0; }
       '<span class="verified">✓ 학생 인증 완료</span></div>' +
       '<div class="trust-line">내 신뢰도 <span class="temp">' + mt.temp.toFixed(1) + '°C</span> · 거래 ' + mt.deals + '회 · ' +
       (mt.count ? '<span class="rv">★ ' + mt.avg.toFixed(1) + '</span> (' + mt.count + ')' : '받은 후기 없음') + '</div></div>';
-    return '<h1>내 활동</h1>' + myTrust +
+    return '<h1>내 활동</h1>' + myTrust + renderWalletCard() +
       seg('mine', [['posted', '내가 올린 것 ' + m.posted.length], ['accepted', '내가 참여한 것 ' + m.accepted.length]], view.mineTab, '내 활동 구분') +
       (list.length ? '<ul class="cards">' + list.map(function (e) { return card(e, true); }).join('') + '</ul>'
         : empty(view.mineTab === 'posted' ? '아직 올린 글이 없어요.' : '아직 참여한 글이 없어요.')) +
@@ -1364,6 +1642,7 @@ main > * { flex-shrink: 0; }
     if (guest) { var mg = $('modal-root'); if (mg) mg.innerHTML = ''; $('main').innerHTML = view.authMode === 'login' ? renderLogin() : renderSignup(); return; }
     $('user-name').textContent = state.user.name;
     $('user-dept').textContent = state.user.school;
+    updateHeaderBalance();
     var html = view.name === 'new' ? renderNew()
       : view.name === 'detail' ? renderDetail()
       : view.name === 'chat' ? renderChat()
@@ -1426,6 +1705,14 @@ main > * { flex-shrink: 0; }
         statusEl.className = 'status status-' + cur.status;
         statusEl.textContent = L.KINDS[cur.kind].status[cur.status];
       }
+      var escEl = $('chat-escrow');
+      if (cur && escEl && cur.escrow && cur.escrow.amount > 0) {
+        var isDone = cur.escrow.status === 'released' || cur.status === 'done';
+        escEl.className = 'chat-escrow' + (isDone ? ' done' : '');
+        escEl.textContent = isDone
+          ? '✅ 수고비 ' + pts(cur.escrow.amount) + ' 정산 완료 (수수료 0원)'
+          : '🔒 수고비 ' + pts(cur.escrow.amount) + ' 안전 보관 중 (수수료 0원)';
+      }
       return;
     }
     if (view.name !== 'new') {
@@ -1434,7 +1721,22 @@ main > * { flex-shrink: 0; }
   };
 
   root.getSeedPosts = function () {
-    return L.SEED.map(function (e) { return Object.assign({}, e); });
+    return L.SEED.map(function (e) {
+      var copy = Object.assign({}, e);
+      copy.requesterInfo = resolveInfo(copy.requester, copy.requesterInfo);
+      if (copy.runner) copy.runnerInfo = resolveInfo(copy.runner, copy.runnerInfo);
+      if (copy.escrow) copy.escrow = Object.assign({}, copy.escrow);
+      if (copy.ratings) {
+        var rCopy = {};
+        Object.keys(copy.ratings).forEach(function (rk) {
+          var rv = copy.ratings[rk];
+          var rAcc = findAccountById(rk);
+          rCopy[rk] = Object.assign({}, rv, rAcc ? { raterName: rAcc.nickname } : {});
+        });
+        copy.ratings = rCopy;
+      }
+      return copy;
+    });
   };
 
   // Firebase 계정 실시간 수신 (여러 기기에서 같은 계정으로 로그인할 수 있도록)
@@ -1445,6 +1747,23 @@ main > * { flex-shrink: 0; }
       if (a && a.email) accts[a.email] = a;
     });
     state.accounts = accts;
+    if (state.user && view.name !== 'new' && view.name !== 'chat') {
+      render();
+    }
+  };
+
+  // Firebase 가상 지갑 실시간 수신 (기기 A 완료 시 기기 B 잔액 즉시 반영)
+  root.onRemoteWalletsUpdate = function (map) {
+    var ws = {};
+    Object.keys(map || {}).forEach(function (uid) {
+      ws[uid] = L.normalizeWallet(map[uid]);
+    });
+    state.wallets = ws;
+    if (!state.user) return;
+    updateHeaderBalance();
+    if (view.name === 'mine') {
+      render();
+    }
   };
 
   document.addEventListener('keydown', function (ev) {
@@ -1475,6 +1794,16 @@ main > * { flex-shrink: 0; }
     if ('refreshloc' in d) { requestMyLocation(true); return; }
 
     readDraft();
+    if (d.charge) {
+      var ch = L.chargeDemoPoints(state, Number(d.charge));
+      if (ch.ok) {
+        if (root.cloudDB && root.cloudDB.saveWallet) root.cloudDB.saveWallet(state.user.id, ch.wallet);
+        toast('+' + pts(ch.amount) + ' 데모 포인트를 충전했어요.');
+      } else {
+        toast(ch.error);
+      }
+      return render();
+    }
     if (d.authmode) { view.authMode = d.authmode; view.error = ''; return render(); }
     if ('sendcode' in d) {
       var cr = L.requestCode(state, { school: view.signupDraft.school, email: view.signupDraft.email });
@@ -1500,21 +1829,32 @@ main > * { flex-shrink: 0; }
     if (d.reason) { view.reportId = null; render(); return toast('신고가 접수됐어요. (사유: ' + d.reason + ') 운영팀이 확인할게요.'); }
     if ('reportclose' in d) { view.reportId = null; return render(); }
     if (d.delete) {
-      if (!window.confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return;
       var delId = Number(d.delete);
+      var delPost = L.find(state, delId);
+      var hasHeld = delPost && delPost.escrow && delPost.escrow.status === 'held' && delPost.escrow.amount > 0;
+      var confirmMsg = hasHeld
+        ? '이 글을 삭제할까요? 예치된 ' + pts(delPost.escrow.amount) + '는 내 지갑으로 전액 환불돼요.'
+        : '이 글을 삭제할까요? 되돌릴 수 없어요.';
+      if (!window.confirm(confirmMsg)) return;
       var dr = L.deletePost(state, delId);
       if (dr.ok) {
         if (root.cloudDB && root.cloudDB.deletePost) root.cloudDB.deletePost(delId);
-        stopChatSubscription(); go('home'); toast('글을 삭제했어요.');
+        if (dr.refunded && dr.wallet && root.cloudDB && root.cloudDB.saveWallet) {
+          root.cloudDB.saveWallet(state.user.id, dr.wallet);
+        }
+        stopChatSubscription(); go('home');
+        toast(dr.refunded ? '글을 삭제했어요. 예치된 ' + pts(dr.refunded) + '가 환불됐어요.' : '글을 삭제했어요.');
       } else toast(dr.error);
       return;
     }
     if ('withdraw' in d) {
       if (!window.confirm('정말 탈퇴할까요? 계정이 삭제되고 되돌릴 수 없어요.')) return;
       var wemail = state.user ? state.user.email : '';
+      var wuid = state.user ? state.user.id : '';
       var wr = L.deleteAccount(state);
       if (wr.ok) {
         if (root.cloudDB && root.cloudDB.deleteAccount && wemail) root.cloudDB.deleteAccount(wemail);
+        if (root.cloudDB && root.cloudDB.deleteWallet && wuid) root.cloudDB.deleteWallet(wuid);
         saveUser(); stopChatSubscription();
         view.authMode = 'login'; view.loginDraft = { email: '', password: '' }; blankSignup();
         go('home', { kind: 'errand', category: 'all' });
@@ -1537,25 +1877,36 @@ main > * { flex-shrink: 0; }
       var post = L.find(state, targetId);
       var r = d.accept ? L.acceptPost(state, targetId) : L.completePost(state, targetId);
       if (r.ok && root.cloudDB) {
-        root.cloudDB.updateStatus(targetId, {
+        var patch = {
           status: r.post.status,
           runner: r.post.runner,
           runnerInfo: r.post.runnerInfo
-        });
+        };
+        if (r.post.escrow) patch.escrow = r.post.escrow;
+        root.cloudDB.updateStatus(targetId, patch);
+        if (r.releasedAmount && r.runnerWallet && root.cloudDB.saveWallet) {
+          root.cloudDB.saveWallet(r.post.runner, r.runnerWallet);
+        }
       }
-      toast(r.ok ? T[post.kind][d.accept ? 'accepted' : 'completed'] : r.error);
+      var doneMsg = r.ok
+        ? (d.complete && r.releasedAmount
+            ? '완료 처리했어요. ' + pts(r.releasedAmount) + '가 도우미 지갑으로 자동 정산됐어요.'
+            : T[post.kind][d.accept ? 'accepted' : 'completed'])
+        : r.error;
+      toast(doneMsg);
       return render();
     }
     if ('reset' in d) {
       if (!L.isAdmin(state)) return toast('관리자만 초기화할 수 있어요.');
-      if (!window.confirm('모든 사용자의 게시글과 채팅 내역이 초기화됩니다. 계속할까요?')) return;
+      if (!window.confirm('모든 사용자의 게시글, 채팅, 가상 포인트 지갑이 초기화됩니다. 계속할까요?')) return;
       stopChatSubscription();
       var seeds = root.getSeedPosts();
       state.posts = seeds;
+      state.wallets = {};
       if (root.cloudDB) root.cloudDB.resetAll(seeds);
       view.draft = null;
       render();
-      return toast('예시 데이터로 초기화했어요.');
+      return toast('예시 데이터와 가상 지갑(50,000P)을 초기화했어요.');
     }
     if ('logout' in d) {
       stopChatSubscription();
@@ -1604,8 +1955,9 @@ main > * { flex-shrink: 0; }
       var rr = L.register(state, { school: sd.school, studentId: sd.studentId, email: sd.email, code: L.DEMO_CODE, gender: sd.gender, nickname: sd.nickname, password: sd.password, password2: sd.password2 });
       if (!rr.ok) { view.error = rr.error; return render(); }
       if (root.cloudDB && root.cloudDB.saveAccount) root.cloudDB.saveAccount(rr.account.email, rr.account);
+      if (root.cloudDB && root.cloudDB.saveWallet && rr.wallet) root.cloudDB.saveWallet(rr.account.id, rr.wallet);
       saveUser(); blankSignup(); go('home');
-      return toast(state.user.name + '님, 가입을 환영해요!');
+      return toast(state.user.name + '님, 환영해요! 데모 포인트 ' + pts(L.INITIAL_POINTS) + '가 지급됐어요.');
     }
     if (ev.target.id === 'login-form') {
       var lr = L.login(state, view.loginDraft);
@@ -1618,11 +1970,16 @@ main > * { flex-shrink: 0; }
     if (ev.target.id !== 'new-form') return;
     var r = L.addPost(state, Object.assign({ kind: view.kind }, view.draft));
     if (!r.ok) { view.error = r.error; render(); $('main').scrollTop = 0; return; }
-    if (root.cloudDB) root.cloudDB.savePost(r.post);
+    if (root.cloudDB) {
+      root.cloudDB.savePost(r.post);
+      if (r.wallet && root.cloudDB.saveWallet) root.cloudDB.saveWallet(state.user.id, r.wallet);
+    }
     view.draft = null;
     view.category = 'all';
     go('detail', { id: r.post.id, back: 'mine', mineTab: 'posted' });
-    toast('글을 올렸어요.');
+    toast(r.post.escrow && r.post.escrow.amount > 0
+      ? '글을 올렸어요. 수고비 ' + pts(r.post.escrow.amount) + '가 안전 예치됐어요.'
+      : '글을 올렸어요.');
   });
 
   // 심부름 종류를 바꾸면 적정가격 안내도 바뀌고, 정렬을 거리순으로 바꾸면 GPS 위치를 요청한다
@@ -1690,17 +2047,29 @@ main > * { flex-shrink: 0; }
       if (window.onRemoteAccountsUpdate) window.onRemoteAccountsUpdate(snapshot.val() || {});
     });
 
-    // 2) 게시글 저장·상태 변경·1:1 실시간 채팅 API
+    // 1-3) 가상 포인트 지갑 실시간 수신 (에스크로 예치·정산·충전 기기 간 동기화)
+    const walletsRef = ref(db, 'wallets');
+    onValue(walletsRef, (snapshot) => {
+      if (window.onRemoteWalletsUpdate) window.onRemoteWalletsUpdate(snapshot.val() || {});
+    });
+
+    // 2) 게시글 저장·상태 변경·지갑 저장·1:1 실시간 채팅 API
     window.cloudDB = {
       savePost: (post) => set(ref(db, 'posts/' + post.id), post),
       updateStatus: (id, patch) => update(ref(db, 'posts/' + id), patch),
       saveAccount: (email, acc) => set(ref(db, 'accounts/' + emailKey(email)), acc),
+      saveWallet: (uid, wallet) => set(ref(db, 'wallets/' + uid), wallet),
       deletePost: (id) => Promise.all([set(ref(db, 'posts/' + id), null), set(ref(db, 'chats/' + id), null)]),
       deleteAccount: (email) => set(ref(db, 'accounts/' + emailKey(email)), null),
+      deleteWallet: (uid) => set(ref(db, 'wallets/' + uid), null),
       resetAll: (seeds) => {
         const seedMap = {};
         seeds.forEach((p) => { seedMap[p.id] = p; });
-        return Promise.all([set(postsRef, seedMap), set(ref(db, 'chats'), null)]);
+        return Promise.all([
+          set(postsRef, seedMap),
+          set(ref(db, 'chats'), null),
+          set(ref(db, 'wallets'), null)
+        ]);
       },
       subscribeChat: (postId, callback) => {
         const chatRef = ref(db, 'chats/' + postId);

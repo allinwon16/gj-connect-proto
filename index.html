@@ -1617,13 +1617,14 @@ main > * { flex-shrink: 0; }
       : '<p class="wallet-empty">아직 포인트 변동 내역이 없어요.</p>';
 
     return '<section class="wallet-card" aria-label="가상 포인트 지갑">' +
-      '<div class="wallet-head"><b>💳 내 가상 지갑</b><span class="demo-pill">안전금고 시뮬레이션</span></div>' +
+      '<div class="wallet-head"><b>💳 내 가상 지갑</b><span class="demo-pill">안전금고</span></div>' +
       '<div class="wallet-grid">' +
       '<div class="wallet-stat avail"><small>사용 가능 포인트</small><strong>' + pts(w.balance) + '</strong></div>' +
       '<div class="wallet-stat held"><small>안전금고 보관 중</small><strong>' + pts(held) + '</strong></div>' +
       '</div>' +
       '<div class="wallet-actions">' +
-      '<p class="wallet-note">프로토타입 가상 포인트(데모) · 실제 금전 거래 없음</p>' +
+      '<p class="wallet-note">
+      </p>' +
       '<button type="button" class="wallet-charge" data-charge="10000">+10,000P 데모 충전</button>' +
       '</div>' +
       logHtml +

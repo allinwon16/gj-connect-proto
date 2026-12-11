@@ -247,7 +247,7 @@ main > * { flex-shrink: 0; }
 .loc-bar b { color: var(--ink); }
 .loc-btn { padding: 4px 9px; border: 1.5px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
 
-/* 가상 포인트 안전금고 시뮬레이션 UI */
+/* 가상 포인트 에스크로 시뮬레이션 UI */
 .pts-pill { padding: 4px 9px; border: 0; border-radius: 999px; background: var(--mark); color: var(--mark-ink); font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .escrow-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 3px; border: 1.2px solid var(--run); color: var(--run); white-space: nowrap; }
 .escrow-chip.done { border-color: var(--ok); color: var(--ok); }
@@ -310,7 +310,7 @@ main > * { flex-shrink: 0; }
   // 여러 명을 지정하려면 ['sejong_20231234', 'konkuk_20235678'] 처럼 추가하세요.
   var ADMIN_IDS = ['sejong_25010793','sejong_26010393','sejong_26010921'];
 
-  // 가상 포인트 안전금고 시뮬레이션 초기 지급액
+  // 가상 포인트 에스크로 시뮬레이션 초기 지급액
   var INITIAL_POINTS = 50000;
   var MAX_WALLET_LOGS = 20;
 
@@ -471,7 +471,7 @@ main > * { flex-shrink: 0; }
     return state.wallets[uid];
   }
 
-  // 현재 내가 작성한 글 중 안전금고에 보관 중인 총액 계산
+  // 현재 내가 작성한 글 중 에스크로에 보관 중인 총액 계산
   function heldTotal(state, uid) {
     if (!uid) return 0;
     var sum = 0;
@@ -592,7 +592,7 @@ main > * { flex-shrink: 0; }
 
   function logout(state) { state.user = null; }
 
-  // 내가 올린 글 삭제 (작성자만, 대기 중인 심부름의 안전금고 포인트 자동 환불)
+  // 내가 올린 글 삭제 (작성자만, 대기 중인 심부름의 에스크로 포인트 자동 환불)
   function deletePost(state, id) {
     if (!state.user) return NEED_LOGIN;
     var e = find(state, id);
@@ -675,7 +675,7 @@ main > * { flex-shrink: 0; }
 
   var NEED_LOGIN = { ok: false, error: '학교 학번으로 로그인한 뒤에 이용할 수 있어요.' };
 
-  // 글 등록: 유료 심부름은 등록 시 작성자 포인트에서 수고비를 차감해 안전금고에 안전 예치
+  // 글 등록: 유료 심부름은 등록 시 작성자 포인트에서 수고비를 차감해 에스크로에 안전 예치
   function addPost(state, input) {
     if (!state.user) return NEED_LOGIN;
     input = input || {};
@@ -699,7 +699,7 @@ main > * { flex-shrink: 0; }
       wallet.balance -= rewardNum;
       var now = Date.now();
       escrow = { status: 'held', amount: rewardNum, heldAt: now };
-      pushLog(wallet, { type: 'hold', amount: -rewardNum, title: '안전금고 예치 · ' + title, at: now });
+      pushLog(wallet, { type: 'hold', amount: -rewardNum, title: '에스크로 예치 · ' + title, at: now });
     }
     var lat = toNum(input.lat);
     var lng = toNum(input.lng);
@@ -741,7 +741,7 @@ main > * { flex-shrink: 0; }
     return { ok: true, post: e };
   }
 
-  // 거래 완료: 안전금고에 예치된 수고비를 수수료 0원으로 도우미 지갑에 자동 정산
+  // 거래 완료: 에스크로에 예치된 수고비를 수수료 0원으로 도우미 지갑에 자동 정산
   function completePost(state, id) {
     if (!state.user) return NEED_LOGIN;
     var e = find(state, id);
@@ -1209,7 +1209,7 @@ main > * { flex-shrink: 0; }
       locBar = '<div class="loc-bar"><span>' + locText + '</span>' +
         '<button type="button" class="loc-btn" data-refreshloc>내 위치 갱신</button></div>';
     }
-    return '<div class="banner">🔒&nbsp;<span><b>세종대·건국대 학생만</b> 학교 이메일 인증 후 이용해요. 심부름 수고비는 안전금고에 안전 예치된 뒤 완료 시 전액 정산돼요.</span></div>' +
+    return '<div class="banner">🔒&nbsp;<span><b>세종대·건국대 학생만</b> 학교 이메일 인증 후 이용해요. 심부름 수고비는 에스크로에 안전 예치된 뒤 완료 시 전액 정산돼요.</span></div>' +
       kindSeg() +
       '<h1>' + T[view.kind].homeTitle + ' <span class="count">' + list.length + '</span></h1>' +
       sortBar + locBar +
@@ -1447,7 +1447,7 @@ main > * { flex-shrink: 0; }
       if (e.status === 'in_progress') {
         return '<div class="cost-note escrow-held">🔒&nbsp;<span>수고비 <b>' + amtStr + '</b> 안전 보관 중 · 완료 확인 시 도우미에게 전액 자동 정산 (수수료 0원)</span></div>';
       }
-      return '<div class="cost-note escrow-held">🔒&nbsp;<span>수고비 <b>' + amtStr + '</b> 안전금고 안전 예치 완료 (플랫폼 수수료 0원)</span></div>';
+      return '<div class="cost-note escrow-held">🔒&nbsp;<span>수고비 <b>' + amtStr + '</b> 에스크로 안전 예치 완료 (플랫폼 수수료 0원)</span></div>';
     }
     return '<div class="cost-note">💡&nbsp;<span>플랫폼 수수료 0원 · 수고비는 전액 도우미에게 전달돼요.</span></div>';
   }
@@ -1617,14 +1617,13 @@ main > * { flex-shrink: 0; }
       : '<p class="wallet-empty">아직 포인트 변동 내역이 없어요.</p>';
 
     return '<section class="wallet-card" aria-label="가상 포인트 지갑">' +
-      '<div class="wallet-head"><b>💳 내 가상 지갑</b><span class="demo-pill">안전금고</span></div>' +
+      '<div class="wallet-head"><b>💳 내 가상 지갑</b><span class="demo-pill">에스크로 시뮬레이션</span></div>' +
       '<div class="wallet-grid">' +
       '<div class="wallet-stat avail"><small>사용 가능 포인트</small><strong>' + pts(w.balance) + '</strong></div>' +
-      '<div class="wallet-stat held"><small>안전금고 보관 중</small><strong>' + pts(held) + '</strong></div>' +
+      '<div class="wallet-stat held"><small>에스크로 보관 중</small><strong>' + pts(held) + '</strong></div>' +
       '</div>' +
       '<div class="wallet-actions">' +
-      '<p class="wallet-note">
-      </p>' +
+      '<p class="wallet-note">프로토타입 가상 포인트(데모) · 실제 금전 거래 없음</p>' +
       '<button type="button" class="wallet-charge" data-charge="10000">+10,000P 데모 충전</button>' +
       '</div>' +
       logHtml +
@@ -2072,7 +2071,7 @@ main > * { flex-shrink: 0; }
       if (window.onRemoteAccountsUpdate) window.onRemoteAccountsUpdate(snapshot.val() || {});
     });
 
-    // 1-3) 가상 포인트 지갑 실시간 수신 (안전금고 예치·정산·충전 기기 간 동기화)
+    // 1-3) 가상 포인트 지갑 실시간 수신 (에스크로 예치·정산·충전 기기 간 동기화)
     const walletsRef = ref(db, 'wallets');
     onValue(walletsRef, (snapshot) => {
       if (window.onRemoteWalletsUpdate) window.onRemoteWalletsUpdate(snapshot.val() || {});
@@ -2108,5 +2107,7 @@ main > * { flex-shrink: 0; }
     };
   }
 </script>
+</body>
+</html>
 </body>
 </html>
